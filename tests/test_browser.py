@@ -102,8 +102,10 @@ def browser():
     with sync_api.sync_playwright() as p:
         options = {
             "chromium": {"args": software},
-            # Firefox refuses WebGL on a machine with no graphics card unless told.
+            # Without a graphics card, Firefox needs both of these and a screen
+            # to draw WebGL. CI gives it a virtual one (PHARMCARE_HEADED).
             "firefox": {
+                "headless": not os.environ.get("PHARMCARE_HEADED"),
                 "firefox_user_prefs": {
                     "webgl.force-enabled": True,
                     "webgl.forbid-software": False,

@@ -68,10 +68,11 @@ jobs:
       - run: playwright install --with-deps ${{ matrix.engine }}
       - name: Software graphics, which Firefox needs to draw the pack
         if: matrix.engine == 'firefox'
-        run: sudo apt-get install -y libgl1-mesa-dri libegl1 libgl1
-      - run: pytest -m browser
+        run: sudo apt-get install -y libgl1-mesa-dri libegl1 libgl1 xvfb
+      - run: ${{ matrix.engine == 'firefox' && 'xvfb-run -a -s "-screen 0 1600x1200x24"' || '' }} pytest -m browser
         env:
           PHARMCARE_BROWSER: ${{ matrix.engine }}
+          PHARMCARE_HEADED: ${{ matrix.engine == 'firefox' && '1' || '' }}
 
   docker:
     runs-on: ubuntu-latest
