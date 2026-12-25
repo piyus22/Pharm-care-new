@@ -1,4 +1,4 @@
-# PharmCare on Cloudflare Pages, for free
+# PharmCare on Cloudflare, for free
 
 There is no server. Cloudflare hands out files, and the analysis runs in the
 visitor's browser, so a DNA file never leaves their device.
@@ -7,16 +7,25 @@ visitor's browser, so a DNA file never leaves their device.
 python cloudflare/build.py --zip     # dist/pharmcare-site and .zip, about 86 MB
 ```
 
-## Putting it online
+## Putting it online from GitHub
 
 1. Sign in at https://dash.cloudflare.com with the account the site should
    live in. A free one is enough, and no card is needed.
-2. Open **Workers & Pages**, then **Create application**, **Get started**,
-   **Drag and drop your files**. This makes a Pages project. A Worker would
-   show the account's name in its address.
-3. Name the project. The name becomes the address: `pharmcare` gives
-   `pharmcare.pages.dev` if nobody has it.
-4. Drop in `dist/pharmcare-site.zip`, then **Deploy site**, **Save and Deploy**.
+2. Open **Workers & Pages**, then **Create application**, and connect this
+   repository. Name the project `pharm-care`, as in `wrangler.jsonc`.
+3. Leave the build command empty and the deploy command as
+   `npx wrangler deploy`. `wrangler.jsonc` does the rest: it runs
+   `cloudflare/build.sh`, which gets the reference data and builds the site.
+
+It takes about three minutes. Every push to `main` puts the new version online.
+
+## Or by drag and drop
+
+1. Run `python cloudflare/build.py --zip`.
+2. In **Workers & Pages**, choose **Create application**, **Get started**,
+   **Drag and drop your files**. This makes a Pages project, whose address does
+   not show the account's name.
+3. Name it, drop in `dist/pharmcare-site.zip`, then **Deploy site**.
 
 To update, build again and choose **Create a new deployment** in the project.
 
@@ -24,6 +33,7 @@ To update, build again and choose **Create a new deployment** in the project.
 
 | File | Does |
 |---|---|
+| `build.sh` | What Cloudflare runs: installs, gets the reference data, builds |
 | `build.py` | Writes the app's pages as files and packs the engine |
 | `engine/engine.js` | Runs on the page; starts the two workers |
 | `engine/check.js` | Reads the file in pieces, keeps the lines near the 16 genes, runs Python |

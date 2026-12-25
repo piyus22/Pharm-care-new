@@ -52,6 +52,10 @@ rm -rf "$BUNDLE_DIR/.git"
 # GRCh38 need none. Optional: without these files the app still runs, and
 # refuses T2T-CHM13 and NCBI36 files with a clear message instead of
 # converting them.
+if [ -n "${SKIP_CHAINS:-}" ]; then
+  echo "Bundle ready at $BUNDLE_DIR, without conversion data"
+  exit 0
+fi
 CHAINS="$BUNDLE_DIR/chains"
 mkdir -p "$CHAINS"
 for spec in "hs1/liftOver/hs1ToHg38.over.chain.gz" "hg18/liftOver/hg18ToHg38.over.chain.gz"; do

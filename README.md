@@ -45,14 +45,13 @@ With Docker, nothing else is needed: `docker compose up --build`
 
 ## Put it online for free
 
-```bash
-python cloudflare/build.py --zip
-```
+Connect this repository to a Cloudflare project named `pharm-care`. Leave the
+build command empty and the deploy command as `npx wrangler deploy`. Every push
+then updates the site.
 
-Drop `dist/pharmcare-site.zip` into a new Cloudflare Pages project. There is no
-server: the same analysis runs in the visitor's browser, and the tests check
-that its result pages match the server's. Steps and limits are in
-[cloudflare/README.md](cloudflare/README.md).
+There is no server: the same analysis runs in the visitor's browser, and the
+tests check that its result pages match the server's. Steps, limits and a drag
+and drop version are in [cloudflare/README.md](cloudflare/README.md).
 
 To run it on a server instead, see
 [deploy/cloudrun/README.md](deploy/cloudrun/README.md).

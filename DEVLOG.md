@@ -200,6 +200,11 @@ assumption.
   The CI test jobs passed only because GitHub's runners have one. The image
   now installs a compiler, builds them and removes it in one layer. Rejected:
   Python 3.12, because the lock was resolved and verified on 3.13.
+- Cloudflare's GitHub build failed: it ran `npx wrangler deploy` with nothing
+  telling it what to deploy. `wrangler.jsonc` now names the site folder and
+  builds it first. Tried from a clean copy on Python 3.14, Cloudflare's
+  default, and served with Cloudflare's own runtime: pages, headers and an
+  example check all worked.
 - README rewritten; the v1 comparison moved to `docs/why-a-rewrite.md`.
 
 ### 2026-12-25 (hosting) — a copy with no server, for Cloudflare's free plan

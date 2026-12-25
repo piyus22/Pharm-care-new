@@ -10,6 +10,7 @@ htmlcov/
 .env
 *.egg-info/
 dist/
+.wrangler/
 build/
 
 # Never commit genomic data or reference bundles.

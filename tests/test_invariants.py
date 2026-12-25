@@ -223,3 +223,12 @@ def test_hero_artwork_is_local_and_original():
     assert not rasters, f"unexpected raster images in static/: {rasters}"
     pack = (WEB / "static" / "pack.js").read_text(encoding="utf-8")
     assert "TextureLoader" not in pack and "ImageLoader" not in pack, "the picture loads an image"
+
+
+def test_cloudflare_publishes_the_folder_the_build_writes():
+    """Cloudflare runs only `npx wrangler deploy`, so this file has to be right."""
+    config = (ROOT / "wrangler.jsonc").read_text()
+    assert '"directory": "dist/pharmcare-site"' in config
+    assert '"dist" / "pharmcare-site"' in (ROOT / "cloudflare" / "build.py").read_text()
+    assert "bash cloudflare/build.sh" in config
+    assert (ROOT / "cloudflare" / "build.sh").exists()

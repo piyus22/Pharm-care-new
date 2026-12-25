@@ -20,6 +20,8 @@ invariants that must not regress.
   with v1 moved to `docs/why-a-rewrite.md`.
 
 ### Added
+- Cloudflare can build and publish the site straight from GitHub
+  (`wrangler.jsonc`, `cloudflare/build.sh`).
 - **A free copy for Cloudflare Pages** (`cloudflare/`). The analysis runs in the
   visitor's browser with no server, so the DNA file never leaves their device.
   Files up to 4 GB: only the lines near the 16 genes are kept.
