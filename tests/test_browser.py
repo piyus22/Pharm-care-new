@@ -100,7 +100,12 @@ def site(tmp_path_factory):
 def browser():
     software = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
     with sync_api.sync_playwright() as p:
-        opened = getattr(p, ENGINE).launch(args=software if ENGINE == "chromium" else [])
+        options = {
+            "chromium": {"args": software},
+            # Firefox refuses WebGL on a machine with no graphics card unless told.
+            "firefox": {"firefox_user_prefs": {"webgl.force-enabled": True}},
+        }
+        opened = getattr(p, ENGINE).launch(**options.get(ENGINE, {}))
         yield opened
         opened.close()
 

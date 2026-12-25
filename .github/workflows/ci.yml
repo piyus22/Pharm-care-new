@@ -66,6 +66,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements-browser.txt
       - run: playwright install --with-deps ${{ matrix.engine }}
+      - name: Software graphics, which Firefox needs to draw the pack
+        if: matrix.engine == 'firefox'
+        run: sudo apt-get install -y libgl1-mesa-dri libegl1 libgl1
       - run: pytest -m browser
         env:
           PHARMCARE_BROWSER: ${{ matrix.engine }}
@@ -82,5 +85,5 @@ jobs:
             if curl -sf http://localhost:8080/healthz >/dev/null 2>&1; then break; fi
             sleep 2
           done
-          curl -s http://localhost:8080/healthz | tee /dev/stderr | grep -q '"drugs": 59'
+          curl -s http://localhost:8080/healthz | tee /dev/stderr | grep -qE '"drugs": ?59'
           docker rm -f pc

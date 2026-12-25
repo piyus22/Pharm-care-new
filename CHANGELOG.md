@@ -12,6 +12,8 @@ invariants that must not regress.
 ### Fixed
 - The Docker image builds again: `ncls` and `sorted_nearest` have no ready-made
   file for Python 3.13, so the image now compiles them.
+- CI: the Docker check looked for a space the health page does not print, and
+  Firefox had no graphics to draw the pack with.
 
 ### Documentation
 - README rewritten for the current app, with new screenshots. The comparison
