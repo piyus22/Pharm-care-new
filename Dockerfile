@@ -39,7 +39,13 @@ WORKDIR /app
 # genotyping run reveals (pandas 3.x), so deployments pin exactly what was
 # tested. See requirements.lock.txt for the two load-bearing pins.
 COPY requirements.txt requirements.lock.txt ./
-RUN pip install --no-cache-dir -r requirements.lock.txt
+# ncls and sorted_nearest publish no wheel for Python 3.13, so pip compiles
+# them. The compiler is removed in the same layer and never ships.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && pip install --no-cache-dir -r requirements.lock.txt \
+    && apt-get purge -y --auto-remove build-essential \
+    && rm -rf /var/lib/apt/lists/*
 
 # Fetch only the reference panels this application needs. The full bundle
 # covers 88 genes; the CPIC drug list needs 16, so a sparse checkout keeps

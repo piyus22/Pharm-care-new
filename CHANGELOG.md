@@ -9,6 +9,14 @@ invariants that must not regress.
 
 ## [Unreleased]
 
+### Fixed
+- The Docker image builds again: `ncls` and `sorted_nearest` have no ready-made
+  file for Python 3.13, so the image now compiles them.
+
+### Documentation
+- README rewritten for the current app, with new screenshots. The comparison
+  with v1 moved to `docs/why-a-rewrite.md`.
+
 ### Added
 - **A free copy for Cloudflare Pages** (`cloudflare/`). The analysis runs in the
   visitor's browser with no server, so the DNA file never leaves their device.
@@ -358,5 +366,5 @@ End to end on 1000 Genomes sample HG00096 (GRCh38), not unit tests alone:
 | Two genes | CYP2C19 IM + CYP2D6 \*1/\*4 IM → amitriptyline **25% dose reduction** |
 | Privacy | Zero files remaining in the job directory after completion |
 
-[Unreleased]: https://github.com/piyus22/pharmcare-v2/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/piyus22/pharmcare-v2/releases/tag/v2.0.0
+[Unreleased]: https://github.com/piyus22/Pharm-care-new/commits/main
+[2.0.0]: https://github.com/piyus22/Pharm-care-new/blob/main/CHANGELOG.md

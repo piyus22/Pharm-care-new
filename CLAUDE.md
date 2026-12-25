@@ -53,6 +53,7 @@ bug — it is advice about someone's medication.
 
 ## Repository layout
 
-`pharmcare-dev` is the working copy. `pharmcare-v2` is the clean copy that
-goes to GitHub; do not change it directly until dev is proven. The original
+`pharmcare-dev` is the working copy, published as `piyus22/Pharm-care-new`.
+That repository is public: keep private notes, names and server addresses out
+of it. `pharmcare-v2` is an earlier copy; do not change it. The original
 forked `Pharm-Care` is historical and must stay untouched.

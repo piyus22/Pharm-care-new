@@ -192,6 +192,16 @@ assumption.
 
 ## Session log
 
+### 2026-12-25 (published) — README, Docker image, public repository
+- First push to `piyus22/Pharm-care-new`, public. Names and an old server
+  address were taken out of this file first.
+- CI showed the Docker image had never built on 3.13-slim: `ncls` and
+  `sorted_nearest` publish no cp313 wheel, and the slim image has no compiler.
+  The CI test jobs passed only because GitHub's runners have one. The image
+  now installs a compiler, builds them and removes it in one layer. Rejected:
+  Python 3.12, because the lock was resolved and verified on 3.13.
+- README rewritten; the v1 comparison moved to `docs/why-a-rewrite.md`.
+
 ### 2026-12-25 (hosting) — a copy with no server, for Cloudflare's free plan
 Asked for free hosting on Cloudflare. Its free plan cannot run this app
 (10 ms of CPU and 128 MB a request; containers are paid), so the analysis moved
