@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is the declared floor (StrEnum); 3.13 is what the lockfile and
+        # the Docker image are built on. Testing both proves the floor claim
+        # instead of asserting it.
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install system dependencies
+        # Beagle needs a JRE; bgzip/tabix come from htslib.
+        run: sudo apt-get update && sudo apt-get install -y default-jre-headless tabix
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      # Without the reference bundle the genotyping pipeline never runs and
+      # tests/test_e2e.py is skipped. That left the actual product untested
+      # here. The bundle is 49 MB and cached, keyed on the PyPGx version.
+      - name: Cache reference bundle
+        uses: actions/cache@v4
+        with:
+          path: ~/pypgx-bundle
+          key: pypgx-bundle-${{ hashFiles('requirements.txt', 'scripts/fetch_bundle.sh') }}
+      - name: Fetch reference bundle
+        run: |
+          if [ ! -d "$HOME/pypgx-bundle/1kgp" ]; then
+            PYPGX_BUNDLE="$HOME/pypgx-bundle" bash scripts/fetch_bundle.sh
+          fi
+      - name: Test, including real genotyping runs
+        env:
+          PYPGX_BUNDLE: /home/runner/pypgx-bundle
+        run: |
+          pytest -q -rs
+          # Fail if the end-to-end tests were skipped: a green run that never
+          # genotyped anything is the false confidence this step removes.
+          pytest -q tests/test_e2e.py 2>&1 | tee e2e.log
+          ! grep -q "skipped" e2e.log
+      # The tests run without the reference bundle: the catalogue and the
+      # classifier work from the vendored CPIC snapshots, and only the
+      # genotyping step needs the 49 MB bundle.
+
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-browser.txt
+      - run: playwright install --with-deps ${{ matrix.engine }}
+      - run: pytest -m browser
+        env:
+          PHARMCARE_BROWSER: ${{ matrix.engine }}
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t pharmcare:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name pc -p 8080:8080 -e APP_ENV=test pharmcare:ci
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/healthz >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          curl -s http://localhost:8080/healthz | tee /dev/stderr | grep -q '"drugs": 59'
+          docker rm -f pc

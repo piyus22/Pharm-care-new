@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+{% block title %}Your results · PharmCare{% endblock %}
+{% block main_class %}page{% endblock %}
+{% macro label(guidance) %}{{ guidance.action.label }}{% if guidance.caution %}, with medicines to avoid{% endif %}{% endmacro %}
+{% macro plus() %}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 1v14M1 8h14"/></svg>{% endmacro %}
+{% macro count(rows) %}{% set n = rows|rejectattr('usual')|list|length %}{% if rows|length == 1 %}Your result{% elif n %}{{ n }} of {{ rows|length }} need{{ 's' if n == 1 }} a closer look{% else %}Usual dose for all {{ rows|length }}{% if rows|selectattr('provisional')|list %}, provisional{% endif %}{% endif %}{% endmacro %}
+{% macro more(report) %}
+      <div class="more">
+        {# Caveats come first and in the verdict on purpose: anything that can
+           overturn the answer does not belong in a note further down. #}
+        <section class="verdict" aria-label="What CPIC advises">
+          {% if report.guidance and report.guidance.caution %}
+          <p class="caveat">CPIC also says: {{ report.guidance.caution }}.</p>
+          {% endif %}
+          {% if report.sv_genes %}
+          <p class="caveat">Provisional: a VCF cannot show extra or missing copies of {{ report.sv_genes|join(' or ') }}, and that can change this result.</p>
+          {% endif %}
+          {% if report.converted_from %}
+          <p class="caveat">Provisional: converted from {{ report.converted_from }} to GRCh38, and a conversion can miss variants.</p>
+          {% endif %}
+          {% if report.recommendation and report.recommendation.text %}
+          <blockquote>{{ report.recommendation.text }}</blockquote>
+          {% set words = (plain or {}).get(report.recommendation.text) %}
+          {% if words %}<p class="s">In plain words, by AI: {{ words }}</p>{% endif %}
+          {% elif not report.ambiguous %}
+          <p>CPIC gives no recommendation for this phenotype. That does not mean the medicine is safe.</p>
+          {% endif %}
+          {% if report.ambiguous %}
+          {% for note in report.notes %}{% if 'duplications' not in note %}<p>{{ note }}</p>{% endif %}{% endfor %}
+          {% endif %}
+        </section>
+        {% for call in report.calls %}
+        <p class="s">{% if call.called %}{{ call.gene }} {{ call.star_alleles or 'alleles not reported' }}, {{ call.phenotype }}{% else %}{{ call.gene }} not called: {{ call.note }}{% endif %}</p>
+        {% endfor %}
+        {% if report.alternatives %}
+        <div class="wide">
+          <table>
+            <caption class="unseen">Recommendations still possible for {{ report.drug }}</caption>
+            <thead><tr><th scope="col">Still possible</th><th scope="col">CPIC advises</th><th scope="col">In CPIC’s words</th></tr></thead>
+            <tbody>
+            {% for alt in report.alternatives %}
+              <tr><td>{{ alt.phenotype_label }}</td><td class="a-{{ alt.guidance.action.value }}">{{ label(alt.guidance) }}</td><td>{{ alt.text or 'No text in the guideline' }}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+        {% if report.guideline_url %}<p class="s"><a href="{{ report.guideline_url }}" rel="noopener" target="_blank" aria-label="CPIC guideline for {{ report.drug }}">Read the CPIC guideline</a></p>{% endif %}
+      </div>
+{% endmacro %}
+{% block content %}
+{% set first = reports[0] %}
+{% set people = reports|map(attribute='sample')|unique|list %}
+<div class="in">
+  <h1 tabindex="-1">{% if people|length == 1 %}{{ count(reports) }}{% else %}Your results{% endif %}</h1>
+  <p class="say">{% if people|length == 1 and first.sample %}{{ first.sample }}, read{% else %}Read{% endif %} as {{ first.converted_from or first.build.split(',')[0] }}</p>
+  {% for note in first.build_notes %}<p class="caveat">{{ note }}.</p>{% endfor %}
+</div>
+{% for person in people %}
+{% set rows = reports|selectattr('sample', 'equalto', person)|list %}
+{% set look = rows|rejectattr('usual')|sort(attribute='action.severity', reverse=true)|list %}
+{% set usual = rows|selectattr('usual')|list %}
+{% if people|length > 1 %}<h2 class="who">{{ person }}{% if rows|length > 1 %}: {{ count(rows) }}{% endif %}</h2>{% endif %}
+{% if look %}
+{# The conclusion comes first and the medicine second (I25: every amount in it is CPIC's). #}
+<ul class="res">
+  {% for report in look %}
+  <li>
+    <details {% if loop.first %}open{% endif %}>
+      <summary>
+        <span class="c a-{{ report.action.value }}">{{ report.conclusion }}</span>
+        <span class="n"><b>{{ report.drug }}</b>{% if report.provisional %}<i>Provisional</i>{% endif %}{% if report.guidance and report.guidance.condition and not report.ambiguous %}<span>{{ report.guidance.condition }}</span>{% endif %}</span>
+        {{ plus() }}
+      </summary>
+{{ more(report) }}
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if usual %}
+<h2 class="rest a-standard{% if not look %} only{% endif %}">Usual dose{% if look %} for the other{% if usual|length > 1 %} {{ usual|length }}{% endif %}{% endif %}</h2>
+<ul class="res two">
+  {% for report in usual %}
+  <li>
+    <details>
+      <summary><span class="n"><b>{{ report.drug }}</b>{% if report.provisional %}<i>Provisional</i>{% endif %}</span>{{ plus() }}</summary>
+{{ more(report) }}
+    </details>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endfor %}
+<div class="end">
+  <p>For education and research, not medical advice. Never start, stop or change a medicine because of this page. Talk to your doctor or pharmacist first. {% if site %}Your file never left this device, and this page is gone once you close it.{% else %}Your file is already deleted, and this page expires soon.{% endif %} Genome: {{ first.build }}.</p>
+  <div><button type="button" class="link js" data-print>Print or save</button><a class="key btn" href="{{ url_for('main.analyse_form') }}"><span class="f">Change my choices</span></a></div>
+</div>
+{% endblock %}

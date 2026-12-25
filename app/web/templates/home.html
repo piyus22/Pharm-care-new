@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<div class="hero in">
+  <h1 tabindex="-1">PharmCare</h1>
+  <p class="one">A free tool that reads your DNA file and shows how your genes may affect your medicines.</p>
+  <a class="key btn" href="{{ url_for('main.analyse_form') }}"><span class="f">Open the tool</span></a>
+  <p class="note">Research and educational use only, not a medical device. <a href="{{ url_for('main.privacy') }}">Privacy</a></p>
+</div>
+<div class="col">
+  {# Kept free for the pack: pack.js draws inside this box and nowhere else. #}
+  <div class="box" data-box></div>
+  <div class="tell js" id="tell" aria-live="polite"><p class="hint in2">Press a pill</p></div>
+</div>
+{# The pack is a picture, so the keyboard gets twelve real buttons. #}
+<div class="unseen js" id="pills">
+  {% for i in range(12) %}<button type="button" data-pill="{{ i }}">Press pill {{ i + 1 }}</button>{% endfor %}
+</div>
+<ul id="uses" hidden>
+  {% for m in medicines %}<li data-name="{{ m.name }}">{{ m.use }}</li>{% endfor %}
+</ul>
+{% endblock %}
+{% block footer %}{% endblock %}

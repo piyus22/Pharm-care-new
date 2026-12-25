@@ -1,0 +1,21 @@
+# Local development and self-hosting.
+#   docker compose up --build   ->   http://localhost:8080
+services:
+  pharmcare:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: development
+      MAX_UPLOAD_MB: "1024"
+      # Large uploads are spooled here first, so they stay in RAM too.
+      TMPDIR: /tmp/pharmcare-jobs
+      MAX_CONCURRENT_JOBS: "2"
+      # SECRET_KEY: set this for a real deployment.
+    # tmpfs keeps every uploaded VCF in RAM only: it never touches a disk,
+    # and it disappears entirely when the container stops.
+    tmpfs:
+      - /tmp/pharmcare-jobs:size=4g,mode=1777
+    read_only: false
+    security_opt:
+      - no-new-privileges:true

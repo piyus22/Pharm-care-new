@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block title %}Terms · PharmCare{% endblock %}
+{% block content %}
+<h1 tabindex="-1">Terms of use</h1>
+<ul class="ruled">
+  <li><strong>Research and education only</strong><span>This is not a medical device or a clinical test, and nothing here is medical advice</span></li>
+  <li><strong>Talk to a professional</strong><span>Do not start, stop or change a medicine because of a result here. A doctor or pharmacist can order a validated test if it matters for your care</span></li>
+  <li><strong>No warranty</strong><span>Star allele calls from a VCF can be wrong or incomplete. The software is provided as is, without warranty of any kind</span></li>
+  <li><strong>Your data</strong><span>Only {% if site %}check{% else %}upload{% endif %} files you are entitled to {% if site %}use{% else %}share{% endif %}. Nothing is stored; see <a href="{{ url_for('main.privacy') }}">Privacy</a></span></li>
+  {% if not site %}<li><strong>Fair use</strong><span>Analyses are limited per hour so the server stays available to everyone</span></li>{% endif %}
+  <li><strong>Sources</strong><span>Recommendation text is from CPIC and reproduced unchanged. Genotyping uses PyPGx{% if site %} and Beagle, both open source; their <a href="{{ url_for('licenses') }}" download>licenses and our one change</a> are included{% endif %}</span></li>
+</ul>
+{% endblock %}

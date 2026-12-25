@@ -1,0 +1,110 @@
+[
+ {
+  "cpic": "Consider a 25% reduction of recommended starting dose. Utilizing therapeutic drug monitoring to guide dose adjustments is strongly recommended.",
+  "plain": "CPIC suggests thinking about starting a quarter lower than usual, and strongly recommends blood level checks to set the dose."
+ },
+ {
+  "cpic": "Start with normal starting dose (e.g., 2-3 mg/kg/day) and adjust doses of azathioprine based on disease-specific guidelines. Allow 2 weeks to reach steady-state after each dose adjustment (PMID 20354201, 11302950, 15606506).",
+  "plain": "CPIC says to begin at the normal starting dose, follow the guideline for the condition being treated, and allow two weeks after each change."
+ },
+ {
+  "cpic": "Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+  "plain": "CPIC says to begin at the recommended starting dose, using the lowest dose that works for the shortest time."
+ },
+ {
+  "cpic": "Initiate therapy with recommended starting dose.",
+  "plain": "CPIC says to begin at the recommended starting dose."
+ },
+ {
+  "cpic": "Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.",
+  "plain": "CPIC says to avoid the standard 75 mg dose if possible, and names prasugrel or ticagrelor as alternatives when nothing rules them out."
+ },
+ {
+  "cpic": "Use codeine label recommended age- or weight-specific dosing. If no response and opioid use is warranted, consider a non-tramadol opioid.",
+  "plain": "CPIC says to follow the dosing on the label. If it does not help, CPIC suggests an opioid other than tramadol."
+ },
+ {
+  "cpic": "Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.",
+  "plain": "CPIC sees no reason in this genotype to change the dose or the treatment."
+ },
+ {
+  "cpic": "Initiate standard starting daily dose. For chronic therapy (>12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.",
+  "plain": "CPIC says to begin at the standard dose. If it is working after 12 weeks, CPIC suggests thinking about halving it and checking it still works."
+ },
+ {
+  "cpic": "Insufficient evidence demonstrating clinical impact based on CYP2D6 genotype. Initiate therapy with recommended starting dose.",
+  "plain": "CPIC says there is not enough evidence that this gene matters here, and to begin at the recommended dose."
+ },
+ {
+  "cpic": "Prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses >20mg.",
+  "plain": "CPIC says to begin at the dose the prescriber wants, and notes a possible higher risk of muscle problems above 20 mg."
+ },
+ {
+  "cpic": "Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If simvastatin therapy is warranted, limit dose to <20mg/day.",
+  "plain": "CPIC says to prescribe a different statin. If simvastatin is still needed, it should stay under 20 mg a day."
+ },
+ {
+  "cpic": "Increase starting dose 1.5 to 2 times recommended starting dose. Total starting dose should not exceed 0.3 mg/kg/day. Use therapeutic drug monitoring to guide dose adjustments.",
+  "plain": "CPIC says to begin at one and a half to two times the usual dose, up to a set limit, and to use blood level checks."
+ },
+ {
+  "cpic": "Use tramadol label recommended age- or weight-specific dosing. If no response and opioid use is warranted, consider non-codeine opioid.",
+  "plain": "CPIC says to follow the dosing on the label. If it does not help, CPIC suggests an opioid other than codeine."
+ },
+ {
+  "cpic": "Initiate therapy with recommended standard of care dosing.",
+  "plain": "CPIC says to begin at the standard dose."
+ },
+ {
+  "cpic": "Avoid amitriptyline use. If a amitripyline is warranted, consider a 50% reduction of recommended starting dose. Utilize therapeutic drug monitoring to guide dose adjustments.",
+  "plain": "CPIC advises against amitriptyline here. If it is still needed, CPIC suggests about half the usual starting dose, with blood level checks."
+ },
+ {
+  "cpic": "Initiate therapy with 25-50% of the lowest recommended starting dose. Titrate dose upward to clinical effect or 25-50% of the maximum recommended dose with caution. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals. Upward dose titration should not occur until after steady state is reached (at least 8 days for celecoxib after first dose in PMs). Carefully monitor adverse events such as blood pressure and kidney function during course of therapy. Alternatively, consider an alternate therapy not metabolized by CYP2C9 or not significantly impacted by CYP2C9 genetic variants in vivo.",
+  "plain": "CPIC says to begin at a quarter to a half of the lowest starting dose, raise it slowly, and watch blood pressure and kidney function. Another medicine is also an option."
+ },
+ {
+  "cpic": "If considering clopidogrel, use at standard dose (75 mg/day).",
+  "plain": "CPIC says that if clopidogrel is being considered, the standard 75 mg a day applies."
+ },
+ {
+  "cpic": "Avoid codeine use because of possibility of diminished analgesia. If opioid use is warranted, consider a non-tramadol opioid.",
+  "plain": "CPIC advises against codeine because it may not relieve pain well with this genotype. It suggests an opioid other than tramadol if one is needed."
+ },
+ {
+  "cpic": "Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.",
+  "plain": "CPIC says to begin at the standard dose, and to think about a higher one for H. pylori or erosive esophagitis."
+ },
+ {
+  "cpic": "Prescribe <=20mg as a starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. If dose >20mg needed for desired efficacy, consider an alternative statin or combination therapy (i.e., rosuvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).",
+  "plain": "CPIC says to begin at 20 mg or less. If more is needed, CPIC suggests another statin or a combination."
+ },
+ {
+  "cpic": "Prescribe desired starting dose and adjust doses based on disease-specific guidelines.",
+  "plain": "CPIC says to begin at the dose the prescriber wants."
+ },
+ {
+  "cpic": "Initiate therapy with standard recommended dose. Use therapeutic drug monitoring to guide dose adjustments.",
+  "plain": "CPIC says to begin at the standard dose and use blood level checks to adjust it."
+ },
+ {
+  "cpic": "Avoid tramadol use because of possibility of diminished analgesia. If opioid use is warranted, consider a non-codeine opioid.",
+  "plain": "CPIC advises against tramadol because it may not relieve pain well with this genotype. It suggests an opioid other than codeine if one is needed."
+ },
+ {
+  "cpic": "Avoid amitriptyline use. If a amitripyline is warranted, consider a 50% reduction of recommended starting dose. Utilizing therapeutic drug monitoring to guide dose adjustments is strongly recommended.",
+  "plain": "CPIC advises against amitriptyline here. If it is still needed, CPIC suggests about half the usual starting dose, with blood level checks."
+ },
+ {
+  "cpic": "Avoid standard dose clopidogrel (75 mg) if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.",
+  "plain": "CPIC says to avoid the standard 75 mg dose if possible, and names prasugrel or ticagrelor as alternatives when nothing rules them out."
+ },
+ {
+  "cpic": "Reduce starting dose by 50% followed by titration of dose based on toxicity or therapeutic drug monitoring (if available).",
+  "plain": "CPIC says to cut the starting dose by half, then adjust it by side effects or blood levels."
+ },
+ {
+  "cpic": "Based on ABCG2 status, prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. SLCO1B1 phenotype could not be assigned based on genotyping.",
+  "plain": "CPIC says to begin at the dose the prescriber wants. One of the two genes, SLCO1B1, could not be classified."
+ }
+]

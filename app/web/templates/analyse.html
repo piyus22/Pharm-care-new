@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+{% block title %}Check your medicines · PharmCare{% endblock %}
+{% block main_class %}tool{% endblock %}
+{% macro mark(kind) %}<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if kind == 'add' %}<path class="ia" d="M8 3v10M3 8h10"/>{% else %}<circle class="ic" cx="8" cy="8" r="5.4"/>{% endif %}<path class="it" d="M3 8.5l3.4 3.4L13 4.6"/></svg>{% endmacro %}
+{% block content %}
+{# `site` is set only by cloudflare/build.py, for the copy that runs in the visitor's browser. #}
+{% if site %}<noscript><p class="caveat">This tool runs in your browser and needs JavaScript.</p></noscript>{% endif %}
+<form id="tool" class="in" method="post" action="{{ url_for('main.submit') }}" enctype="multipart/form-data" data-max-mb="{{ max_upload_mb }}" data-max-size="{{ max_upload }}" data-max-medicines="{{ max_medicines }}">
+  <div class="left">
+    <h1 tabindex="-1">Check your medicines</h1>
+
+    <section class="blk">
+      <h2 class="lab">Your DNA file</h2>
+      <div class="files">
+        <div>
+          <fieldset class="seg" aria-label="Where the DNA file comes from">
+            <label><input type="radio" name="source" value="file" checked>My file</label>
+            <label><input type="radio" name="source" value="example">Example</label>
+          </fieldset>
+          <div class="pane">
+            <div class="own">
+              <div class="drop" id="drop">
+                <input id="file" name="file" type="file" accept=".vcf,.gz" aria-label="Choose a VCF file" aria-describedby="file-line">
+                <b>Choose or drop a VCF file</b><span class="sub">.vcf or .vcf.gz, up to {{ max_upload }}</span>
+              </div>
+              <div class="drop has" id="has" hidden>
+                <div><b id="file-name"></b><span class="sub" id="file-size"></span></div>
+                <button type="button" class="key" id="file-remove"><span class="f">Remove</span></button>
+              </div>
+            </div>
+            <fieldset class="set people" aria-label="Example DNA files">
+              {% for file, name, build, about in people %}
+              <label class="key"><input type="radio" name="example" value="{{ file }}" data-build="{{ build }}" data-about="{{ about }}" {% if loop.first %}checked{% endif %}><span class="f">{{ mark('pick') }}{{ name }}</span></label>
+              {% endfor %}
+            </fieldset>
+            <p id="file-line" class="line" role="status"></p>
+          </div>
+        </div>
+        <div class="pick">
+          <label for="build">Reference genome</label>
+          <select id="build" name="build">
+            <option value="">Detect from the file</option>
+            {% for b in build_choices %}<option value="{{ b.name }}">{{ b.label }}</option>{% endfor %}
+          </select>
+          <p class="line" id="build-line">Your file has the final say.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2 class="lab" id="meds-label">Your medicines</h2>
+      <div class="find js" id="find-box">
+        <label for="find">Medicine or brand name</label>
+        <input id="find" type="text" placeholder="Plavix" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="med-line">
+      </div>
+      <div class="set meds" id="meds" role="group" aria-labelledby="meds-label">
+        {% for d in drugs %}
+        <label class="key{% if not d.common %} rare{% endif %}" data-find="{{ d.find }}"><input type="checkbox" name="drug" value="{{ d.name }}"><span class="f">{{ mark('add') }}<span class="t">{{ d.name }}</span></span></label>
+        {% endfor %}
+      </div>
+      <div class="count js" id="count">
+        <p id="med-line" role="status">None chosen yet.</p>
+        <button type="button" class="link" id="clear" hidden>Remove all</button>
+        <button type="button" class="link" id="all" aria-expanded="false">Show all {{ drugs|length }}</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="side">
+    {# Kept free for the pack, so it never lies over the words below. #}
+    <div class="box" data-box></div>
+    <div class="under js">
+      <p id="tray" aria-hidden="true">Choose a medicine</p>
+      <div class="strips" id="strips" role="group" aria-label="Strips" hidden><button type="button" data-strip="0" aria-pressed="true">Strip 1</button><button type="button" data-strip="1" aria-pressed="false">Strip 2</button></div>
+    </div>
+    <p class="dis"><b>For education and research, not medical advice.</b> Results can be wrong or incomplete. Never start, stop or change a medicine because of them. Ask your doctor or pharmacist. {% if site %}Your file never leaves this device.{% else %}Your file is deleted as soon as the check ends.{% endif %}</p>
+    <div class="last">
+      <label class="ok"><input id="agree" name="agree" type="checkbox" value="yes" required aria-describedby="go-line">I understand</label>
+      <div class="go"><button type="submit" class="key btn" id="go"><span class="f">Check my medicines</span></button></div>
+    </div>
+    <p id="go-line" class="line" role="alert"></p>
+  </div>
+</form>
+{% endblock %}

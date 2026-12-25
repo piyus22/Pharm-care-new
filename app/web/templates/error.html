@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}{{ title or 'Problem' }} · PharmCare{% endblock %}
+{% block content %}
+<h1 tabindex="-1">{{ title or 'That did not work' }}</h1>
+<p class="lead" role="alert">{{ message }}</p>
+{# These are about the file, so only a check that ran gets them. #}
+{% if job_id %}
+<ul class="ruled">
+  <li><strong>Gene not covered</strong><span>The file does not include the gene the medicine depends on.</span></li>
+  <li><strong>Not a sequencing VCF</strong><span>Array and consumer test exports are too sparse to read these genes.</span></li>
+  <li><strong>Genome not recognised</strong><span>{{ builds }} are supported.</span></li>
+</ul>
+{% endif %}
+<a class="key btn" href="{{ url_for('main.analyse_form') }}"><span class="f">{% if not_found %}Open the tool{% else %}Try again{% endif %}</span></a>
+{% endblock %}

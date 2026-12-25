@@ -1,0 +1,291 @@
+/* PharmCare. Hallmark · theme: custom · idea: "a silver pack you press, then a
+   quiet page to use" · vibe: "timeless, pressed, calm".
+   Fonts, pictures and scripts all come from this server: /privacy promises that
+   the page makes no outbound requests, and the Content-Security-Policy holds it
+   to that. For the same reason there is no inline style anywhere. */
+
+@font-face{font-family:'Gilda Display';src:url('fonts/GildaDisplay-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('fonts/HankenGrotesk-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+
+:root{
+  --bg:#f3f4f6;--ink:#14213d;--soft:#555f75;--line:#cdd3dd;--card:#fff;--red:#a31735;
+  --edge:#0a1224;--rim:#7d879b;--low:#b9c1ce;--wash:#e9edf3;
+  --veil:rgba(243,244,246,.99);--out:cubic-bezier(.23,1,.32,1);--inout:cubic-bezier(.77,0,.175,1);
+  --tray:#dfe4ec;
+  --d:'Gilda Display','Didot',serif;--x:clamp(20px,3.6vw,52px);--in:max(20px,calc(50vw - 330px));
+}
+*{box-sizing:border-box;font-synthesis:none}
+h1,h2,h3,p,dl,dd,ul,blockquote,fieldset{margin:0;padding:0;border:0;min-width:0;font-weight:inherit;list-style:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+h1:focus,main:focus{outline:none}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:400 17px/1.5 'Hanken Grotesk',system-ui,sans-serif}
+/* Paragraphs are justified, and hyphenated so the words do not drift apart.
+   Short lines stay ragged: stretching them leaves holes. */
+.one,.dis,.lead,.end p,.more blockquote{text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:8 4 4}
+h1{font:400 clamp(44px,5vw,76px)/1.04 var(--d);letter-spacing:-.04em;text-wrap:balance}
+
+/* Panels that cover the picture use --veil, a hair short of opaque. Where a fully
+   opaque box covers part of a canvas, Chrome can stop drawing all of it. */
+
+/* The picture sits behind every page, so it carries on moving between them. */
+#pack{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+body:not([data-page=home],[data-page=analyse]) #pack{pointer-events:none}
+body:not([data-page=home],[data-page=about],[data-page=analyse]) #pack{visibility:hidden;transition:visibility 0s 1s}
+[data-page=analyse] #pack{touch-action:pan-y}
+#view{position:relative;pointer-events:none}
+:where(#view>*>*),.bar a{pointer-events:auto}
+.skip,.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{z-index:9;top:12px;left:12px;width:auto;height:auto;padding:10px 16px;clip-path:none;background:var(--card)}
+
+.bar{position:fixed;z-index:5;inset:0 0 auto;height:88px;padding:0 var(--x);display:flex;align-items:center;justify-content:flex-end;gap:34px;pointer-events:none;background:linear-gradient(var(--bg) 78%,rgba(243,244,246,0))}
+[data-page=home] .bar,[data-page=about] .bar{position:absolute;background:none}
+.bar a{text-decoration:none;white-space:nowrap}
+/* The menu is a switch: the page you are on is the side that is filled. */
+.sw{display:grid;grid-template-columns:1fr 1fr;height:52px;padding:4px;border-radius:99px;background:var(--tray);pointer-events:auto}
+.sw a{height:44px;padding:0 24px;border-radius:99px;font-size:18px;font-weight:500;line-height:44px;text-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .16s var(--out),background-color .2s ease}
+.sw a:active{transform:scale(.96);transition-duration:0s}
+.sw [aria-current]{background:var(--ink);color:#fff}
+.bar .mark{margin-right:auto;font:400 27px/44px var(--d);letter-spacing:-.03em}
+
+/* Every button is a key: the face sits on an edge, drops onto it the instant it
+   is pressed, and rises when let go. A chosen key stays down. */
+.key{position:relative;display:inline-block;max-width:100%;padding:0 0 4px;border-radius:99px;cursor:pointer;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;white-space:nowrap}
+.key::before{content:"";position:absolute;inset:4px 0 0;border-radius:inherit;background:var(--low)}
+.key .f{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 17px;border-radius:inherit;background:var(--card);box-shadow:inset 0 0 0 1px var(--low);font-size:16px;transition:transform .18s var(--out),background-color .18s var(--out),color .18s var(--out)}
+.key:active .f{transform:translateY(4px);transition-duration:0s}
+.key input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.key:has(:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.key:has(:checked)::before{background:var(--edge)}
+.key:has(:checked) .f{transform:translateY(3px);background:var(--ink);color:#fff;box-shadow:none}
+.key:has(:checked):active .f{transform:translateY(4px)}
+.key svg{flex:none}
+.key .it,.key:has(:checked) .ia,.key:has(:checked) .ic{display:none}
+.key:has(:checked) .it{display:inline}
+.key .t{overflow:hidden;text-overflow:ellipsis}
+.btn::before{background:var(--edge)}
+.btn .f{height:54px;padding:0 28px;background:var(--ink);color:#fff;box-shadow:none;font-size:17px}
+.btn[aria-disabled=true]{cursor:progress}
+.link{min-height:44px;padding:0 2px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;white-space:nowrap;transition:transform .16s var(--out)}
+.link:active{transform:translateY(1px);transition-duration:0s}
+@media(hover:hover){
+  .sw a:not([aria-current]):hover{background:#cfd6e1}
+  .key:hover .f{background:var(--wash)}.key:has(:checked):hover .f,.btn:hover .f{background:#24365c}
+}
+
+/* Home: the name on one side, and on the other a box that only the pack uses,
+   with the medicine named just below it. */
+[data-page=home]{overflow-x:clip}
+[data-page=home] #pack{touch-action:pan-y}
+.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4vw;height:100vh;height:100dvh;min-height:340px;padding:88px var(--x) 36px}
+[data-page=home] .home>*{pointer-events:none}
+.hero a{pointer-events:auto}
+.hero{align-self:end}
+.hero h1{font-size:clamp(72px,min(8.6vw,21vh),164px);line-height:.95;letter-spacing:-.045em;margin-left:-.05em;white-space:nowrap}
+.hero .one{margin-top:16px;max-width:25em;font-size:19px;line-height:1.45;color:var(--soft)}
+.hero .btn{margin-top:24px}
+.hero .note{margin-top:16px;font-size:14px;color:var(--soft)}
+.col{display:flex;flex-direction:column;align-items:center;min-height:0}
+.box{flex:1;min-height:0;width:100%;max-width:640px}
+.tell{flex:none;width:min(100%,480px);height:88px;margin-top:8px;padding-top:4px;text-align:center;font-weight:300;font-size:15px;line-height:20px;color:var(--soft)}
+.tell h2{font:400 20px/28px var(--d);letter-spacing:-.01em;color:var(--ink)}
+.tell h2::first-letter{text-transform:uppercase}
+.fall p{color:#465069;text-wrap:balance}
+.fall{animation:fall .3s var(--out) both}
+@keyframes fall{from{opacity:0;transform:translateY(-14px)}}
+.no-picture .hint{display:none}
+
+/* What is PharmCare? */
+.about{padding:0 var(--x) 48px}
+.about>div{width:min(100%,590px,54vw);min-height:calc(100vh - 130px);padding-top:112px;display:flex;flex-direction:column;justify-content:center}
+.about .lead{margin-top:24px;font-size:21px}
+.facts{margin-top:36px}
+.facts div{display:grid;grid-template-columns:132px 1fr;padding:13px 0;border-top:1px solid var(--line)}
+.facts dt{color:var(--soft)}
+.about .btn{align-self:flex-start;margin-top:32px}
+
+/* Tool */
+.tool form{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:0 72px;max-width:1340px;margin:0 auto;padding:0 var(--x);pointer-events:none}
+.tool form>*{pointer-events:auto}
+.tool .left{padding:104px 0 48px}
+.tool h1{font-size:clamp(42px,4vw,58px)}
+.blk{margin-top:26px}
+.lab{margin-bottom:12px;font:400 25px/1.2 var(--d);letter-spacing:-.02em}
+.sub{display:block;font-size:15px;color:var(--soft)}
+.files{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:0 24px;align-items:start}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(100%,340px);height:52px;padding:4px;border-radius:99px;background:var(--tray)}
+.seg::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:99px;background:var(--card);box-shadow:0 1px 3px rgba(20,33,61,.22);transition:transform .24s var(--inout)}
+.seg:has([value=example]:checked)::before{transform:translateX(100%)}
+.seg label{position:relative;height:44px;border-radius:99px;line-height:44px;text-align:center;font-size:16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .16s var(--out)}
+.seg label:active{transform:scale(.96);transition-duration:0s}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.pane{min-height:138px;margin-top:14px}
+form:has([value=example]:checked) .own,form:has([value=file]:checked) .people{display:none}
+.drop{position:relative;display:grid;place-content:center;gap:2px;height:138px;padding:0 20px;border-radius:16px;border:1px solid var(--rim);background:var(--wash);text-align:center;transition:background-color .18s var(--out)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+.drop b{font-weight:500;font-size:19px;overflow-wrap:anywhere}
+.drop:active,.drop.over{background:#d5dce7}
+.drop.bad,.find.bad input{border-color:var(--red)}
+.drop.has{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;background:var(--card);outline:none}
+.drop.has>div{min-width:0}.drop.has .key{flex:none}
+@media(hover:hover){.drop:not(.has):hover{background:#e1e7ef}}
+.set{display:flex;flex-wrap:wrap;gap:10px 9px}
+.people{padding-top:4px}.people .f{padding:0 14px}
+.line{min-height:24px;margin-top:8px;font-size:15px;color:var(--soft)}
+.line.bad,.count.bad{color:var(--red)}
+.pick label,.find label{display:block;font-size:15px;color:var(--soft)}
+.pick select,.find input{display:block;width:100%;height:48px;margin-top:6px;border:1px solid var(--rim);border-radius:12px;background-color:var(--card);font-size:17px;outline-offset:-3px}
+.pick select{appearance:none;padding:0 40px 0 14px;cursor:pointer;background-image:url('img/chevron.svg');background-repeat:no-repeat;background-position:right 16px center;transition:background-color .18s var(--out)}
+.pick select:active{background-color:#e1e7ef}
+.find input{padding:0 14px}
+.find input::placeholder{color:#68728a;opacity:1}
+.meds{margin-top:14px;min-height:48px}
+.meds .rare{display:none}
+.meds.all .rare,.meds .rare:has(:checked),.meds .rare.hit{display:inline-block}
+@media(scripting:none){.meds .rare{display:inline-block}.js{display:none!important}}
+.count{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 20px;min-height:44px;margin-top:6px;font-size:15px;color:var(--soft)}
+.count .link{color:var(--ink)}.count p{flex:1 1 auto}
+.side{position:sticky;top:0;height:100vh;height:100dvh;min-height:520px;display:flex;flex-direction:column;padding:92px 0 28px}
+.side .box{max-width:none}
+.tool form>.side{pointer-events:none}.side>:not(.box){pointer-events:auto}
+.under{display:flex;flex:none;justify-content:center;align-items:center;gap:16px;min-height:46px;margin-bottom:8px;font-size:15px;color:var(--soft)}
+.strips{display:flex;gap:4px;padding:3px;border-radius:99px;background:var(--tray)}
+.strips button{height:40px;padding:0 16px;border-radius:99px;touch-action:manipulation;transition:background-color .2s ease,transform .16s var(--out)}
+.strips button:active{transform:scale(.96);transition-duration:0s}
+.strips [aria-pressed=true]{background:var(--card);color:var(--ink)}
+.no-picture .under{visibility:hidden}
+.dis{flex:none;font-size:15px;line-height:1.45;color:var(--soft)}
+.dis b{font-weight:500;color:var(--ink)}
+.ok{display:inline-flex;align-items:center;gap:14px;min-height:48px;cursor:pointer;touch-action:manipulation}
+.ok input{appearance:none;flex:none;width:28px;height:28px;margin:0;border:1px solid var(--rim);border-radius:9px;background:var(--card) center/16px no-repeat;cursor:pointer;transition:transform .16s var(--out),background-color .16s var(--out)}
+.ok:active input{transform:scale(.86);transition-duration:0s}
+.ok input:checked{background-color:var(--ink);border-color:var(--ink);background-image:url('img/check.svg')}
+.ok input.bad{border-color:var(--red)}
+.last{display:flex;flex:none;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 20px;margin-top:12px}
+.go .f{min-width:220px}
+.side .line{flex:none;margin-top:4px}
+
+/* Results */
+.page{width:min(100% - 2*var(--x),1180px);min-height:calc(100vh - 130px);margin:0 auto;padding:128px 0 56px}
+.say{margin-top:14px;color:var(--soft)}
+.who{margin-top:44px;font:400 25px/1.2 var(--d)}
+.res{margin-top:36px;border-bottom:1px solid var(--line)}
+.who+.res{margin-top:14px}
+.res>li{border-top:1px solid var(--line)}
+.res summary{display:grid;grid-template-columns:1.05fr 1fr 16px;gap:32px;align-items:center;min-height:92px;padding:16px 0;cursor:pointer;list-style:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.res summary::-webkit-details-marker{display:none}
+.res .c{font:400 32px/1.12 var(--d);letter-spacing:-.025em;text-wrap:balance;transition:transform .16s var(--out)}
+.res .n>*{display:block;font-size:15px;color:var(--soft)}
+.res .n b{font-size:19px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.res .n b::first-letter{text-transform:uppercase}
+.res .n i{font-style:normal;color:#7d4e08}
+.res summary:active .c{transform:translateY(2px);transition-duration:0s}
+.res summary svg{flex:none;transition:transform .24s var(--out)}
+.res [open] summary svg{transform:rotate(45deg)}
+.rest{margin-top:44px;font:400 24px/1.2 var(--d);letter-spacing:-.02em}
+.rest.only{margin-top:36px}
+.rest+.res{margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;border:0}
+.two summary{display:flex;justify-content:space-between;gap:16px;min-height:60px;padding:8px 0}
+.a-avoid{color:#a31735}.a-alternative{color:#5b3a96}.a-adjust{color:#7d4e08}.a-standard{color:#2b5a87}.a-none{color:var(--soft)}
+.more{margin:0 48px 0 calc((100% - 80px)*.512 + 32px);padding:0 0 28px}
+.two .more{margin:0 32px 0 0}
+.res [open] .more{animation:in .45s var(--out) both}
+.more>*+*,.more section>*+*{margin-top:12px}
+.more .s{font-size:15px;color:var(--soft)}
+.caveat{font-size:15px;font-weight:500;color:#7d4e08}
+.more table{width:100%}
+table{border-collapse:collapse;font-size:15px}
+th,td{padding:11px 16px 11px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:400;color:var(--soft)}
+.wide{overflow-x:auto}
+.end{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:30px}
+.end p{max-width:40em;font-size:15px;color:var(--soft)}
+.end div{display:flex;flex:none;align-items:center;gap:22px}
+
+/* Plain pages */
+.text{max-width:760px}
+.text .key{margin-top:32px}
+.text .lead{margin-top:24px;font-size:20px}
+.text table{width:100%;margin-top:32px}
+.text td:first-child{font-size:17px}
+.ruled{margin-top:32px}
+.ruled li{display:grid;grid-template-columns:200px 1fr;gap:4px 24px;padding:13px 0;border-top:1px solid var(--line)}
+.ruled strong{font-weight:500}.ruled span{color:var(--soft)}
+code{font-size:.9em;overflow-wrap:anywhere}
+
+.foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;padding:22px var(--x) 26px;font-size:14px;color:var(--soft);background:var(--veil)}
+.foot nav{display:flex;gap:20px}
+
+.in{animation:in .7s var(--out) both}
+.in2{animation:in .7s .08s var(--out) both}
+.res>li{animation:in .6s var(--out) both}
+.res>li:nth-child(2){animation-delay:.05s}.res>li:nth-child(3){animation-delay:.1s}.res>li:nth-child(4){animation-delay:.15s}.res>li:nth-child(5){animation-delay:.2s}.res>li:nth-child(n+6){animation-delay:.25s}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+
+@media(max-width:1000px){.files{grid-template-columns:1fr}.tool form{gap:0 40px}.pick{margin-top:12px}}
+@media(min-width:601px) and (min-aspect-ratio:9/10){[data-page=about] .foot{justify-content:flex-start;background:none}}
+/* Tall or narrow: the page stacks under the picture. pack.js asks the same question. */
+@media(max-width:600px),(max-aspect-ratio:9/10){
+  .bar{height:72px}.bar .mark{font-size:23px}
+  .sw a{padding:0 13px;font-size:16px}
+  [data-page=about] .bar{position:fixed;background:linear-gradient(var(--bg) 78%,rgba(243,244,246,0))}
+  .home{min-height:540px;display:flex;flex-direction:column;padding:72px 20px 18px;text-align:center}
+  .col{order:-1;flex:1;width:100%}
+  .hero{align-self:stretch}
+  .hero h1{font-size:clamp(56px,18vw,112px);margin:0}
+  .hero .one{margin:8px auto 0;max-width:22em;font-size:17px;text-align-last:center}
+  .hero .btn{margin-top:14px}.hero .note{margin-top:12px;font-size:13px}
+  .about{padding:0}.about>div{width:auto;min-height:0;margin-top:max(190px,27.5vh);padding:14px var(--in) 40px;background:var(--veil)}
+  .about .btn{margin-top:22px}
+  .tool form{display:flex;flex-direction:column;padding:88px var(--in) 32px}
+  .side{display:contents}
+  .side .box{order:-2;flex:none;height:clamp(220px,30vh,420px)}
+  .under{order:-1}
+  .tool .left{padding:16px 0 28px}
+  .files{display:block}.pick{margin-top:12px}
+  .last{display:block}.go{margin-top:12px}
+  .go,.go .key{display:block;width:100%}.go .key{text-align:center}
+}
+@media(max-width:700px){
+  h1{font-size:44px}
+  .about .lead{margin-top:16px;font-size:18px}
+  .facts{margin-top:22px}.facts div{grid-template-columns:92px 1fr;padding:10px 0;font-size:16px}
+  .page{padding:92px 0 40px}
+  .res summary{grid-template-columns:1fr 16px;gap:4px 16px;min-height:0;padding:18px 0}
+  .res .c{font-size:27px}.res .n{grid-column:1}.res summary svg{grid-column:2;grid-row:1}
+  .more,.two .more{margin:0}
+  .two{grid-template-columns:1fr}.two summary{padding:8px 0;min-height:60px}
+  .end{display:block}.end div{flex-wrap:wrap;margin-top:18px}
+  .ruled li{grid-template-columns:1fr}
+}
+/* Small phones */
+@media(max-width:600px) and (max-height:619px){
+  .home{padding-top:64px}
+  .hero h1{font-size:52px}.hero .one{font-size:16px;margin-top:4px}.hero .btn{margin-top:12px}.hero .btn .f{height:48px}.hero .note{margin-top:8px;line-height:1.35}
+  .tell{height:76px;margin-top:0;font-size:14px;line-height:18px}.tell h2{font-size:18px;line-height:22px}
+}
+/* Short and wide: small laptops, then phones on their side */
+@media(max-height:760px) and (min-width:601px) and (min-aspect-ratio:9/10){
+  .home{padding-bottom:22px}.hero .one{margin-top:10px;font-size:17px}.hero .btn{margin-top:14px}.hero .note{margin-top:10px}
+  .tell{height:76px}.side{min-height:480px}
+}
+@media(max-height:560px) and (min-width:601px) and (min-aspect-ratio:9/10){
+  .bar{height:60px}
+  .home{padding:60px var(--x) 14px}.hero h1{font-size:min(8.6vw,19vh)}
+  .hero .one{font-size:16px}.hero .btn{margin-top:12px}.hero .btn .f{height:46px}.hero .note{margin-top:8px;font-size:13px}
+  /* No room for the pack beside the form, so the button keeps the space. */
+  [data-page=analyse] #pack{visibility:hidden}.side .box,.under{display:none}
+  .tool .left{padding-top:76px}.side{min-height:0;justify-content:flex-end;padding-bottom:16px}.dis{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  #pack,.bar,.end div,.foot nav,.res summary svg{display:none!important}
+  body{background:#fff}.page{padding:0;width:auto;min-height:0}.res>li{break-inside:avoid;animation:none}.more{margin-left:0}
+}

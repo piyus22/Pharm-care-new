@@ -1,0 +1,87 @@
+# Verified dependency lock — Python 3.13 ONLY, 2026-11-09
+#
+# THIS LOCK IS INTERPRETER-SPECIFIC. It installs on Python 3.12+ and FAILS on
+# 3.11: contourpy==1.4.0 requires Python >=3.12. That is normal for a lock
+# and is why the Dockerfile pins python:3.13-slim-bookworm to match.
+#
+# The source code itself supports Python 3.11+ (the floor is StrEnum). That
+# is verified separately by the CI matrix, which installs the FLOATING
+# requirements.txt on 3.11 and 3.13 and runs the suite on both. Both were
+# also verified by a real genotyping run: 3.13 in 121 s, 3.11 in 197 s, both
+# returning CYP2C19 *1/*2 Intermediate Metabolizer -> Avoid for clopidogrel.
+#
+# So: deploy from this lock on 3.13; develop on 3.11+ from requirements.txt.
+#
+# Every version here was verified together by a full end-to-end genotyping
+# run, not just an install. Regenerate only by repeating that verification:
+#
+#   pip install -r requirements.txt
+#   pytest                                    # all tests must pass
+#   PYPGX_BUNDLE=... python -c "...analyse(...)"   # a REAL genotyping run
+#   pip freeze > requirements.lock.txt
+#
+# Why a lock exists at all: this stack's transitive dependencies float, and
+# a floated version has already broken it once in a way no import-time
+# check catches (pandas 3.x — see DEVLOG.md "Environment constraints").
+#
+# Two pins are load-bearing and must not be relaxed without re-testing:
+#
+#   pandas==2.3.3   PyPGx 0.27.0 installs against pandas 3.x and then fails
+#                   mid-run. Re-confirmed broken against pandas 3.1.1 on
+#                   2026-11-09.
+#
+#   wrapt==2.5.2    formulaic declares "wrapt>=1.17.0rc1" on Python >=3.13.
+#                   A pre-release specifier makes pip allow pre-releases for
+#                   that dependency, so an unpinned install pulls
+#                   wrapt 2.6.0.dev1 — a dev build — into the image. 2.5.2
+#                   is the newest stable and works.
+#
+# Use this file for deployments (the Dockerfile does). Use requirements.txt
+# for development, where floating is useful for catching drift early.
+
+Flask==3.1.2
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+Werkzeug==3.1.9
+biopython==1.88
+blinker==1.9.0
+click==8.5.1
+cloudpickle==3.1.2
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
+formulaic==1.2.2
+fuc==0.38.0
+gunicorn==23.0.0
+interface_meta==2.0.1
+itsdangerous==2.2.0
+joblib==1.6.0
+kiwisolver==1.5.1
+lxml==6.1.3
+matplotlib-venn==1.1.2
+matplotlib==3.11.2
+narwhals==2.28.0
+natsort==8.4.0
+ncls==0.0.71
+numpy==2.5.4
+packaging==26.3
+pandas==2.3.3
+patsy==1.0.3
+pillow==13.0.0
+pyparsing==3.3.3
+pypgx==0.27.0
+pyliftover==0.4.1
+pyranges==0.1.7
+pysam==0.24.1
+python-dateutil==4.0.0
+pytz==2026.6
+scikit-learn==1.9.1
+scipy==1.18.1
+seaborn==0.13.2
+sorted_nearest==0.0.42
+statsmodels==0.15.0
+tabulate==0.10.0
+threadpoolctl==3.8.0
+typing_extensions==4.16.0
+tzdata==2026.6
+wrapt==2.5.2

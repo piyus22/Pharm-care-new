@@ -1,0 +1,16 @@
+.git
+.github
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+deploy/
+tests/
+*.md
+!README.md
+.claude/
+
+# Set aside for the owner to delete.
+_to_delete/

@@ -1,0 +1,5 @@
+# Only for tests/test_browser.py: pip install -r requirements-browser.txt
+# and then: playwright install chromium firefox webkit
+-r requirements-dev.txt
+playwright==1.63.0
+axe-playwright-python==0.1.10

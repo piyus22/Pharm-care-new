@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}Privacy · PharmCare{% endblock %}
+{% block content %}
+{% if site %}
+<h1 tabindex="-1">Your file never leaves your device</h1>
+<ul class="ruled">
+  <li><strong>Read in your browser</strong><span>The tool is downloaded to you. Your DNA is not sent to us or to anyone else</span></li>
+  <li><strong>Nothing is kept</strong><span>Results are gone when you close the page. Some checks write a small working file in your browser, deleted when the check ends</span></li>
+  <li><strong>No tracking</strong><span>No accounts, analytics or cookies from us</span></li>
+  <li><strong>What others can see</strong><span>Cloudflare hosts this site, so like any host it sees that your device visited. Some files need Java, which is downloaded from CheerpJ. Neither receives your file</span></li>
+</ul>
+{% else %}
+<h1 tabindex="-1">Nothing you upload is stored</h1>
+<ul class="ruled">
+  <li><strong>No database</strong><span>There is nowhere to keep your file</span></li>
+  <li><strong>Deleted before you see the result</strong><span>Each upload gets a temporary folder that is removed on success and on failure, before the analysis is reported as complete</span></li>
+  <li><strong>Results live in memory and expire</strong><span>An old link stops working</span></li>
+  <li><strong>Nothing identifying is logged</strong><span>No filenames, sample names or variants</span></li>
+  <li><strong>No third parties</strong><span>No analytics, external fonts, scripts or images. The page makes no outbound requests, and the browser is told to block any</span></li>
+</ul>
+<p class="say">The code is open, so this can be checked: cleanup is in <code>app/jobs.py</code>. To keep your genome off any server, run it on your own computer with <code>./scripts/run_local.sh</code></p>
+{% endif %}
+{% endblock %}

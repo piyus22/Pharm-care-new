@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block title %}What is PharmCare?{% endblock %}
+{% block main_class %}about{% endblock %}
+{% block content %}
+<div class="in">
+  <h1 tabindex="-1">What is PharmCare?</h1>
+  <p class="lead">Your genes can change how a medicine works for you. PharmCare reads those genes and shows what the published guideline says.</p>
+  <dl class="facts">
+    <div><dt>Reads</dt><dd>A VCF file from a DNA sequencing test</dd></div>
+    <div><dt>Checks</dt><dd>{{ gene_count }} genes and <a href="{{ url_for('main.medicine_list') }}">{{ drug_count }} medicines</a></dd></div>
+    <div><dt>Shows</dt><dd>The <a href="https://cpicpgx.org/guidelines/" target="_blank" rel="noopener">CPIC guideline</a> for each medicine</dd></div>
+    <div><dt>Can miss</dt><dd>Extra or missing copies of a gene</dd></div>
+    <div><dt>Costs</dt><dd>Nothing</dd></div>
+    {% if site %}<div><dt>Runs</dt><dd>On your device. <a href="https://cheerpj.com" target="_blank" rel="noopener">Built with CheerpJ</a></dd></div>{% endif %}
+  </dl>
+  <a class="key btn" href="{{ url_for('main.analyse_form') }}"><span class="f">Open the tool</span></a>
+</div>
+{% endblock %}

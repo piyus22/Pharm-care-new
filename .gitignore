@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+*.egg-info/
+dist/
+build/
+
+# Never commit genomic data or reference bundles.
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+!tests/**/*.vcf
+!data/example/*.vcf.gz
+!data/example/*.vcf.gz.tbi
+pypgx-bundle/
+jobs/
+uploads/
+
+# macOS
+.DS_Store
+
+# No license from its author, so it must not be republished.
+.claude/skills/lenis-smooth-scroll/
+
+# Set aside for the owner to delete.
+_to_delete/

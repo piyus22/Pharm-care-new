@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A free tool that reads your DNA file and shows how your genes may affect your medicines. {% if site %}Your file never leaves your device{% else %}Nothing you upload is stored{% endif %}.">
+<meta name="theme-color" content="#f3f4f6">
+<title>{% block title %}PharmCare{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+<link rel="preload" href="{{ url_for('static', filename='fonts/GildaDisplay-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url_for('static', filename='fonts/HankenGrotesk-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer
+  data-three="{{ url_for('static', filename='vendor/three.min.js') }}"
+  data-lenis="{{ url_for('static', filename='vendor/lenis.min.js') }}"
+  data-pack="{{ url_for('static', filename='pack.js') }}"{% if site %}
+  data-engine="{{ url_for('engine') }}" data-results="{{ url_for('results') }}"{% endif %}></script>
+{% block head %}{% endblock %}
+</head>
+<body data-page="{{ active or 'other' }}">
+<canvas id="pack" aria-hidden="true"></canvas>
+{# app.js swaps #view when a link is followed, so the picture never restarts. #}
+<div id="view">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav class="bar" aria-label="Main">
+      {% if active != 'home' %}<a class="mark" href="{{ url_for('main.home') }}">PharmCare</a>{% endif %}
+      <div class="sw"><a href="{{ url_for('main.about') }}" {% if active == 'about' %}aria-current="page"{% endif %}>What is it?</a>
+      <a href="{{ url_for('main.analyse_form') }}" {% if active == 'analyse' %}aria-current="page"{% endif %}>Tool</a></div>
+    </nav>
+  </header>
+  <main id="main" class="{% block main_class %}page text{% endblock %}" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% block footer %}
+  <footer>
+    <div class="foot">
+      <p>Research and educational use only, not a medical device.</p>
+      <nav aria-label="About this site"><a href="{{ url_for('main.privacy') }}">Privacy</a><a href="{{ url_for('main.terms') }}">Terms</a></nav>
+    </div>
+  </footer>
+  {% endblock %}
+</div>
+</body>
+</html>

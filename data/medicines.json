@@ -1,0 +1,399 @@
+[
+ {
+  "name": "amitriptyline",
+  "brands": [
+   "Elavil"
+  ],
+  "use": "Treats depression.",
+  "common": true
+ },
+ {
+  "name": "atazanavir",
+  "brands": [
+   "Reyataz"
+  ]
+ },
+ {
+  "name": "atomoxetine",
+  "brands": [
+   "Strattera"
+  ]
+ },
+ {
+  "name": "atorvastatin",
+  "brands": [
+   "Lipitor"
+  ]
+ },
+ {
+  "name": "azathioprine",
+  "brands": [
+   "Imuran",
+   "Azasan"
+  ],
+  "use": "Calms the immune system after a kidney transplant and in rheumatoid arthritis.",
+  "common": true
+ },
+ {
+  "name": "capecitabine",
+  "brands": [
+   "Xeloda"
+  ]
+ },
+ {
+  "name": "celecoxib",
+  "brands": [
+   "Celebrex"
+  ],
+  "use": "Eases pain and swelling from arthritis.",
+  "common": true
+ },
+ {
+  "name": "citalopram",
+  "brands": [
+   "Celexa"
+  ],
+  "use": "Treats depression.",
+  "common": true
+ },
+ {
+  "name": "clomipramine",
+  "brands": [
+   "Anafranil"
+  ]
+ },
+ {
+  "name": "clopidogrel",
+  "brands": [
+   "Plavix"
+  ],
+  "use": "Helps prevent heart attacks and strokes.",
+  "common": true
+ },
+ {
+  "name": "codeine",
+  "brands": [
+   "Tylenol 3"
+  ],
+  "use": "Relieves mild to moderate pain.",
+  "common": true
+ },
+ {
+  "name": "desflurane",
+  "brands": [
+   "Suprane"
+  ]
+ },
+ {
+  "name": "desipramine",
+  "brands": [
+   "Norpramin"
+  ]
+ },
+ {
+  "name": "dexlansoprazole",
+  "brands": [
+   "Dexilant"
+  ]
+ },
+ {
+  "name": "doxepin",
+  "brands": [
+   "Silenor",
+   "Sinequan"
+  ]
+ },
+ {
+  "name": "efavirenz",
+  "brands": [
+   "Sustiva"
+  ]
+ },
+ {
+  "name": "enflurane",
+  "brands": [
+   "Ethrane"
+  ]
+ },
+ {
+  "name": "escitalopram",
+  "brands": [
+   "Lexapro"
+  ]
+ },
+ {
+  "name": "fluorouracil",
+  "brands": [
+   "Adrucil",
+   "Efudex",
+   "5-FU"
+  ],
+  "common": true
+ },
+ {
+  "name": "flurbiprofen",
+  "brands": [
+   "Ansaid"
+  ]
+ },
+ {
+  "name": "fluvastatin",
+  "brands": [
+   "Lescol"
+  ]
+ },
+ {
+  "name": "fluvoxamine",
+  "brands": [
+   "Luvox"
+  ]
+ },
+ {
+  "name": "halothane",
+  "brands": [
+   "Fluothane"
+  ]
+ },
+ {
+  "name": "hormonal contraceptives for systemic use",
+  "brands": [
+   "birth control"
+  ]
+ },
+ {
+  "name": "hydrocodone",
+  "brands": [
+   "Vicodin",
+   "Norco"
+  ]
+ },
+ {
+  "name": "ibuprofen",
+  "brands": [
+   "Advil",
+   "Motrin",
+   "Nurofen"
+  ],
+  "use": "Eases pain, fever and swelling.",
+  "common": true
+ },
+ {
+  "name": "imipramine",
+  "brands": [
+   "Tofranil"
+  ]
+ },
+ {
+  "name": "isoflurane",
+  "brands": [
+   "Forane"
+  ]
+ },
+ {
+  "name": "ivacaftor",
+  "brands": [
+   "Kalydeco"
+  ]
+ },
+ {
+  "name": "lansoprazole",
+  "brands": [
+   "Prevacid"
+  ]
+ },
+ {
+  "name": "lornoxicam",
+  "brands": [
+   "Xefo"
+  ]
+ },
+ {
+  "name": "lovastatin",
+  "brands": [
+   "Mevacor"
+  ]
+ },
+ {
+  "name": "meloxicam",
+  "brands": [
+   "Mobic"
+  ]
+ },
+ {
+  "name": "mercaptopurine",
+  "brands": [
+   "Purinethol",
+   "6-MP"
+  ]
+ },
+ {
+  "name": "methoxyflurane",
+  "brands": [
+   "Penthrox"
+  ]
+ },
+ {
+  "name": "nortriptyline",
+  "brands": [
+   "Pamelor"
+  ]
+ },
+ {
+  "name": "omeprazole",
+  "brands": [
+   "Prilosec",
+   "Losec"
+  ],
+  "use": "Lowers stomach acid to treat reflux and ulcers.",
+  "common": true
+ },
+ {
+  "name": "ondansetron",
+  "brands": [
+   "Zofran"
+  ],
+  "use": "Prevents nausea and vomiting after cancer treatment or surgery.",
+  "common": true
+ },
+ {
+  "name": "pantoprazole",
+  "brands": [
+   "Protonix"
+  ]
+ },
+ {
+  "name": "paroxetine",
+  "brands": [
+   "Paxil"
+  ]
+ },
+ {
+  "name": "peginterferon alfa-2a",
+  "brands": [
+   "Pegasys"
+  ]
+ },
+ {
+  "name": "peginterferon alfa-2b",
+  "brands": [
+   "PegIntron"
+  ]
+ },
+ {
+  "name": "piroxicam",
+  "brands": [
+   "Feldene"
+  ]
+ },
+ {
+  "name": "pitavastatin",
+  "brands": [
+   "Livalo"
+  ]
+ },
+ {
+  "name": "pravastatin",
+  "brands": [
+   "Pravachol"
+  ]
+ },
+ {
+  "name": "ribavirin",
+  "brands": [
+   "Copegus",
+   "Rebetol"
+  ]
+ },
+ {
+  "name": "rosuvastatin",
+  "brands": [
+   "Crestor"
+  ],
+  "use": "Lowers cholesterol.",
+  "common": true
+ },
+ {
+  "name": "sertraline",
+  "brands": [
+   "Zoloft"
+  ],
+  "use": "Treats depression, panic attacks and obsessive-compulsive disorder.",
+  "common": true
+ },
+ {
+  "name": "sevoflurane",
+  "brands": [
+   "Ultane"
+  ]
+ },
+ {
+  "name": "simvastatin",
+  "brands": [
+   "Zocor"
+  ],
+  "use": "Lowers cholesterol.",
+  "common": true
+ },
+ {
+  "name": "succinylcholine",
+  "brands": [
+   "Anectine",
+   "Quelicin"
+  ]
+ },
+ {
+  "name": "tacrolimus",
+  "brands": [
+   "Prograf"
+  ],
+  "use": "Helps stop the body rejecting a transplanted organ.",
+  "common": true
+ },
+ {
+  "name": "tamoxifen",
+  "brands": [
+   "Nolvadex",
+   "Soltamox"
+  ]
+ },
+ {
+  "name": "tenoxicam",
+  "brands": [
+   "Mobiflex"
+  ]
+ },
+ {
+  "name": "thioguanine",
+  "brands": [
+   "Tabloid"
+  ]
+ },
+ {
+  "name": "tramadol",
+  "brands": [
+   "Ultram"
+  ],
+  "use": "Relieves moderate to severe pain.",
+  "common": true
+ },
+ {
+  "name": "trimipramine",
+  "brands": [
+   "Surmontil"
+  ]
+ },
+ {
+  "name": "tropisetron",
+  "brands": [
+   "Navoban"
+  ]
+ },
+ {
+  "name": "voriconazole",
+  "brands": [
+   "Vfend"
+  ],
+  "use": "Treats serious fungal infections.",
+  "common": true
+ }
+]

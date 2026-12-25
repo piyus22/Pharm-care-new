@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block title %}Medicines · PharmCare{% endblock %}
+{% block content %}
+<h1 tabindex="-1">{{ drugs|length }} medicines</h1>
+<div class="wide">
+  <table>
+    <thead><tr><th scope="col">Medicine</th><th scope="col">Genes</th><th scope="col">CPIC level</th><th scope="col">Guideline</th></tr></thead>
+    <tbody>
+    {% for drug in drugs %}
+      <tr>
+        <td>{{ drug.name }}</td>
+        <td>{{ drug.gene_label }}</td>
+        <td>{{ drug.cpic_level or 'Not graded' }}</td>
+        <td>{% if drug.guideline_url %}<a href="{{ drug.guideline_url }}" rel="noopener" target="_blank" aria-label="CPIC guideline for {{ drug.name }}">CPIC</a>{% else %}None{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
