@@ -103,7 +103,12 @@ def browser():
         options = {
             "chromium": {"args": software},
             # Firefox refuses WebGL on a machine with no graphics card unless told.
-            "firefox": {"firefox_user_prefs": {"webgl.force-enabled": True}},
+            "firefox": {
+                "firefox_user_prefs": {
+                    "webgl.force-enabled": True,
+                    "webgl.forbid-software": False,
+                }
+            },
         }
         opened = getattr(p, ENGINE).launch(**options.get(ENGINE, {}))
         yield opened
