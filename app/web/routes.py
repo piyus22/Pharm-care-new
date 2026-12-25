@@ -45,6 +45,11 @@ log = logging.getLogger(__name__)
 
 bp = Blueprint("main", __name__)
 
+#: Browser features this tool never uses, refused outright.
+PERMISSIONS_POLICY = (
+    "camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()"
+)
+
 
 @bp.after_request
 def _no_store(response):
@@ -54,24 +59,39 @@ def _no_store(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
+    # No device capability this tool uses, so the browser is told to deny them
+    # all. A hijacked page then cannot reach the camera, microphone or location.
+    response.headers["Permissions-Policy"] = PERMISSIONS_POLICY
+    # No other site keeps a handle on this window, or embeds what it serves.
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    # Browsers ignore this over plain http, so local use is unaffected.
+    if current_app.config["APP_CONFIG"].is_production:
+        response.headers["Strict-Transport-Security"] = (
+            "max-age=31536000"
+        )
     # Everything is same-origin: no inline script or style, no third parties.
     # That makes the privacy page's "no outbound requests" a rule the browser
     # enforces, not only something the templates happen to obey.
     response.headers["Content-Security-Policy"] = (
         "default-src 'none'; script-src 'self'; style-src 'self'; "
-        "img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; "
-        "base-uri 'none'; frame-ancestors 'none'"
+        "img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; "
+        "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     )
     return response
 
 
 def _client_key() -> str:
-    """Address used for rate limiting."""
+    """Address used for rate limiting.
+
+    The last hop, which our own proxy wrote. Proxies append, so everything
+    before it is whatever the client chose to send.
+    """
     config = current_app.config["APP_CONFIG"]
     if config.trust_proxy:
         forwarded = request.headers.get("X-Forwarded-For", "")
         if forwarded:
-            return forwarded.split(",")[0].strip()
+            return forwarded.rsplit(",", 1)[-1].strip()
     return request.remote_addr or "unknown"
 
 
@@ -191,6 +211,30 @@ def medicine_list():
 
 @bp.route("/submit", methods=["POST"])
 def submit():
+    # Everything here runs before the body is read, so a refused upload costs
+    # nothing: Flask only starts receiving the file at ``request.form``.
+    if request.headers.get("Sec-Fetch-Site", "same-origin") not in {"same-origin", "none"}:
+        return _error("Start the check from this site.", 403)
+    client = _client_key()
+    limiter = current_app.extensions["rate_limiter"]
+    if limiter.blocked(client):
+        return _too_many(limiter, client)
+    with current_app.extensions["upload_gate"].slot(client) as free:
+        if not free:
+            return _error("Too many uploads at once. Try again shortly.", 503)
+        return _accept(client)
+
+
+def _too_many(limiter, client: str):
+    minutes = max(1, limiter.retry_after(client) // 60)
+    return _error(
+        f"Too many analyses from this address. Try again in about "
+        f"{minutes} minute{'s' if minutes != 1 else ''}.",
+        429,
+    )
+
+
+def _accept(client: str):
     config = current_app.config["APP_CONFIG"]
     store = current_app.extensions["job_store"]
     catalog = get_catalog()
@@ -232,14 +276,8 @@ def submit():
     chosen_build = request.form.get("build") or ""
 
     limiter = current_app.extensions["rate_limiter"]
-    client = _client_key()
     if not limiter.allow(client):
-        minutes = max(1, limiter.retry_after(client) // 60)
-        return _error(
-            f"Too many analyses from this address. Try again in about "
-            f"{minutes} minute{'s' if minutes != 1 else ''}.",
-            429,
-        )
+        return _too_many(limiter, client)
 
     if store.active_count() >= store.max_workers * 4:
         return _error(

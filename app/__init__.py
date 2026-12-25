@@ -7,14 +7,16 @@ import gzip
 import hashlib
 import logging
 import os
+import shutil
 import sys
+import time
 from pathlib import Path
 
 from flask import Flask, request
 
 from .config import Config
 from .jobs import JobStore
-from .ratelimit import RateLimiter
+from .ratelimit import RateLimiter, UploadGate
 
 __version__ = "2.0.0"
 
@@ -122,6 +124,19 @@ def _load_tables() -> None:
     medicines.plain_words()
 
 
+def _sweep(work_root: Path) -> None:
+    """Remove uploads that a crash or a power cut left behind.
+
+    Only old ones: a second copy of the app may share the folder.
+    """
+    for folder in work_root.glob("job-*"):
+        try:
+            if time.time() - folder.stat().st_mtime > 6 * 3600:
+                shutil.rmtree(folder, ignore_errors=True)
+        except OSError:
+            continue
+
+
 def create_app(config: Config | None = None) -> Flask:
     config = config or Config()
     configure_logging(config.debug)
@@ -146,6 +161,7 @@ def create_app(config: Config | None = None) -> Flask:
         os.environ["PYPGX_BUNDLE"] = config.bundle
 
     config.work_root.mkdir(parents=True, exist_ok=True)
+    _sweep(config.work_root)
 
     app.extensions["job_store"] = JobStore(
         max_workers=config.max_concurrent_jobs,
@@ -153,6 +169,7 @@ def create_app(config: Config | None = None) -> Flask:
     )
 
     app.extensions["rate_limiter"] = RateLimiter(config.rate_limit_per_hour)
+    app.extensions["upload_gate"] = UploadGate()
 
     from .web.routes import bp
 

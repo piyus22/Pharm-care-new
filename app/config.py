@@ -87,7 +87,7 @@ class Config:
     rate_limit_per_hour: int = field(
         default_factory=lambda: _env_int("RATE_LIMIT_PER_HOUR", 20)
     )
-    #: Trust the first X-Forwarded-For hop for the client address. Enable
+    #: Trust the last X-Forwarded-For hop for the client address. Enable
     #: only behind a proxy that sets it (Cloud Run does); otherwise a client
     #: could forge the header and dodge the limit.
     trust_proxy: bool = field(default_factory=lambda: _env_bool("TRUST_PROXY", False))

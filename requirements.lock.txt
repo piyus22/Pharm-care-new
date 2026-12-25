@@ -39,7 +39,7 @@
 # Use this file for deployments (the Dockerfile does). Use requirements.txt
 # for development, where floating is useful for catching drift early.
 
-Flask==3.1.2
+Flask==3.1.3
 Jinja2==3.1.6
 MarkupSafe==3.0.4
 Werkzeug==3.1.9

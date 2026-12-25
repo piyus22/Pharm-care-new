@@ -186,6 +186,22 @@ def test_a_damaged_file_is_refused(page, tmp_path):
     assert in_browser(page, cut, ["codeine"]).startswith("error: That file is damaged")
 
 
+def test_a_hostile_file_cannot_run_script_or_fill_memory(page, tmp_path):
+    """I27. The name in a file someone was sent is shown on the page."""
+    text = gzip.decompress((EXAMPLES / "example.vcf.gz").read_bytes()).decode()
+    head, _, rest = text.partition("#CHROM")
+    columns, _, lines = rest.partition("\n")
+    name = "<img/src=x/onerror=window.hit=1>"
+    file = tmp_path / "hostile.vcf"
+    file.write_text(f"{head}#CHROM{columns.rpartition(chr(9))[0]}\t{name}\n{lines}")
+    shown = in_browser(page, file, ["clopidogrel"])
+    assert "&lt;img" in shown and name not in shown
+
+    bomb = tmp_path / "bomb.vcf.gz"
+    bomb.write_bytes(gzip.compress(b"##fileformat=VCFv4.2\n" + b"A" * (64 << 20)))
+    assert "unpacks to far more" in in_browser(page, bomb, ["codeine"])
+
+
 def test_the_tool_from_start_to_finish(browser, site):
     tab = browser.new_page()
     faults = []

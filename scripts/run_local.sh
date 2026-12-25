@@ -171,6 +171,6 @@ export WORK_ROOT="${WORK_ROOT:-${TMPDIR:-/tmp}/pharmcare-jobs}"
 # One worker, several threads: the job store is per-process.
 exec "$VENV/bin/python" -m gunicorn \
   --bind "127.0.0.1:$PORT" \
-  --workers 1 --threads 8 --timeout 0 \
-  --access-logfile - \
+  --workers 1 --worker-class app.worker.PatientWorker --threads 32 --timeout 0 \
+  --access-logfile - --access-logformat '%(t)s %(m)s %(s)s %(L)s' \
   'app:create_app()'

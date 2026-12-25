@@ -17,9 +17,11 @@ checks exit status, and writes only inside a caller-supplied job directory.
 from __future__ import annotations
 
 import gzip
+import io
 import logging
 import shutil
 import subprocess
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,6 +36,64 @@ REQUIRED_TOOLS = ("bgzip", "tabix")
 
 class VcfError(Exception):
     """Raised for any problem preparing a VCF. Message is user-safe."""
+
+    user_safe = True
+
+
+# A few megabytes of gzip can unpack to terabytes, or to one endless line that
+# is read into memory whole. These bounds sit far above any real file.
+#: Bytes one file may unpack to.
+MAX_UNPACKED = 20 * 1024**3
+#: Past this many bytes, a file may not be packed tighter than MAX_RATIO to 1.
+RATIO_FROM = 256 * 1024**2
+MAX_RATIO = 250
+#: One line. A cohort of thousands stays under 1 MB.
+MAX_LINE = 8 * 1024**2
+#: People in one file. Each is genotyped separately for every gene.
+MAX_PEOPLE = 100
+
+_DAMAGED = "That file is damaged or incomplete. Download it again and retry."
+
+
+class _Bounded(io.RawIOBase):
+    """Passes bytes through, and stops at the bounds above."""
+
+    def __init__(self, raw, packed_size: int | None):
+        self._raw = raw
+        self._most = MAX_UNPACKED
+        if packed_size is not None:
+            self._most = min(self._most, max(RATIO_FROM, packed_size * MAX_RATIO))
+        self._seen = 0
+        self._line = 0
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer) -> int:
+        try:
+            data = self._raw.read(len(buffer))
+        except (EOFError, OSError, zlib.error):
+            raise VcfError(_DAMAGED) from None
+        size = len(data)
+        self._seen += size
+        first = data.find(b"\n")
+        longest = self._line + (size if first < 0 else first)
+        self._line = longest if first < 0 else size - data.rfind(b"\n") - 1
+        if self._seen > self._most or longest > MAX_LINE:
+            raise VcfError("That file unpacks to far more than a VCF should, so it was not read.")
+        buffer[:size] = data
+        return size
+
+    def close(self) -> None:
+        if not self.closed:
+            self._raw.close()
+        super().close()
+
+
+def position(text: str) -> int | None:
+    """A POS field as a number, or None. ``isdigit`` accepts characters that
+    ``int`` refuses, and ``int`` refuses numbers thousands of digits long."""
+    return int(text) if len(text) <= 10 and text.isascii() and text.isdigit() else None
 
 
 @dataclass(frozen=True)
@@ -104,13 +164,17 @@ def validate_suffix(filename: str) -> str:
     )
 
 
-def _open_maybe_gzip(path: Path):
-    """Open a VCF whether or not it is gzip/bgzip compressed."""
+def open_text(path: Path):
+    """Open a VCF, gzip/bgzip compressed or not, within the bounds above."""
     with path.open("rb") as probe:
         magic = probe.read(2)
     if magic == b"\x1f\x8b":
-        return gzip.open(path, "rt", errors="replace")
-    return path.open("rt", errors="replace")
+        raw: io.IOBase = gzip.GzipFile(path)
+        packed_size: int | None = path.stat().st_size
+    else:
+        raw, packed_size = path.open("rb"), None
+    buffered = io.BufferedReader(_Bounded(raw, packed_size), 1 << 20)
+    return io.TextIOWrapper(buffered, encoding="utf-8", errors="replace")
 
 
 def inspect_vcf(path: Path, *, max_scan: int = 200_000) -> tuple[int, int]:
@@ -125,7 +189,7 @@ def inspect_vcf(path: Path, *, max_scan: int = 200_000) -> tuple[int, int]:
     saw_header = False
 
     try:
-        with _open_maybe_gzip(path) as handle:
+        with open_text(path) as handle:
             for lineno, line in enumerate(handle):
                 if lineno == 0 and not line.startswith("##fileformat=VCF"):
                     raise VcfError(
@@ -144,8 +208,9 @@ def inspect_vcf(path: Path, *, max_scan: int = 200_000) -> tuple[int, int]:
                     variants += 1
                     if variants >= max_scan:
                         break
-    except OSError as exc:
-        raise VcfError(f"Could not read the uploaded file: {exc}") from None
+    except OSError:
+        log.warning("Could not read an upload", exc_info=True)
+        raise VcfError("The uploaded file could not be read.") from None
 
     if not saw_header:
         raise VcfError("The VCF has no #CHROM header line.")
@@ -153,6 +218,10 @@ def inspect_vcf(path: Path, *, max_scan: int = 200_000) -> tuple[int, int]:
         raise VcfError(
             "The VCF contains no sample genotype columns, so no star alleles "
             "can be called from it."
+        )
+    if samples > MAX_PEOPLE:
+        raise VcfError(
+            f"This file holds {samples:,} people. The most is {MAX_PEOPLE} at a time."
         )
     if variants == 0:
         raise VcfError("The VCF header is valid but it contains no variants.")
@@ -188,7 +257,7 @@ def prepare(source: Path, workdir: Path) -> PreparedVcf:
         shutil.copyfile(source, target)
     else:
         # Decompress if needed, then bgzip.
-        with _open_maybe_gzip(source) as handle, plain.open("wt") as out:
+        with open_text(source) as handle, plain.open("wt") as out:
             shutil.copyfileobj(handle, out)
         with target.open("wb") as out:
             _run(["bgzip", "-c", str(plain)], stdout=out)

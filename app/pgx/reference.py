@@ -52,6 +52,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .vcf import VcfError, open_text, position
+
 log = logging.getLogger(__name__)
 
 # -- chromosome names -----------------------------------------------------
@@ -167,6 +169,8 @@ MIN_FRACTION = 0.25
 class BuildError(Exception):
     """The build could not be established. Message is user-safe."""
 
+    user_safe = True
+
 
 @dataclass
 class Detection:
@@ -207,18 +211,10 @@ class Detection:
 # -- reading --------------------------------------------------------------
 
 
-def _open(path: Path):
-    with path.open("rb") as probe:
-        magic = probe.read(2)
-    if magic == b"\x1f\x8b":
-        return gzip.open(path, "rt", errors="replace")
-    return path.open("rt", errors="replace")
-
-
 def header_hint(path: Path, *, max_lines: int = 20_000) -> str | None:
     """Build named by the header, or None. A hint only; never decisive."""
     try:
-        with _open(path) as handle:
+        with open_text(path) as handle:
             for lineno, line in enumerate(handle):
                 if not line.startswith("##") or lineno > max_lines:
                     break
@@ -257,7 +253,7 @@ class Record:
 
 def records(path: Path) -> Iterator[Record]:
     """Data lines with a recognisable chromosome."""
-    with _open(path) as handle:
+    with open_text(path) as handle:
         for line in handle:
             if line.startswith("#") or not line.strip():
                 continue
@@ -265,9 +261,17 @@ def records(path: Path) -> Iterator[Record]:
             if len(cols) < 8:
                 continue
             chrom = canonical_chrom(cols[0])
-            if chrom is None or not cols[1].isdigit():
+            pos = position(cols[1])
+            if chrom is None:
                 continue
-            yield Record(chrom, int(cols[1]), cols[3].upper(),
+            if pos is None:
+                # Leaving the line out could lose the variant that decides a
+                # result, and the result would look complete.
+                raise VcfError(
+                    "A line in that file has a position that is not a number, "
+                    "so the file was not analysed."
+                )
+            yield Record(chrom, pos, cols[3].upper(),
                          tuple(a.upper() for a in cols[4].split(",")), tuple(cols))
 
 
@@ -534,6 +538,8 @@ def detect(path: Path) -> Detection:
 #: Kept either side of each gene region. PyPGx reads only the region, but a
 #: margin keeps anything it consults near the edges.
 _MARGIN = 200_000
+#: Text kept around the genes, held in memory. One genome keeps a few MB.
+MAX_KEPT = 300 * 1024**2
 
 
 def _keep(build_name: str, chrom: str, pos: int) -> bool:
@@ -559,7 +565,7 @@ def normalise(source: Path, detection: Detection, destination: Path) -> Path:
     prefix = "chr" if target.chr_prefix else ""
     header: list[str] = []
     column_line = ""
-    with _open(source) as handle:
+    with open_text(source) as handle:
         for line in handle:
             if line.startswith("##"):
                 if not line.lower().startswith("##contig"):
@@ -575,7 +581,7 @@ def normalise(source: Path, detection: Detection, destination: Path) -> Path:
         ref_at = panel_refs_at(target.name)
 
     rows: list[tuple[tuple[int, str], int, str]] = []
-    converted = dropped = 0
+    converted = dropped = size = 0
     for rec in records(source):
         cols = list(rec.fields)
         if lifter is None:
@@ -605,6 +611,12 @@ def normalise(source: Path, detection: Detection, destination: Path) -> Path:
         cols[0] = prefix + chrom
         cols[1] = str(pos)
         rows.append((_chrom_key(chrom), pos, "\t".join(cols)))
+        size += len(rows[-1][2])
+        if size > MAX_KEPT:
+            raise BuildError(
+                "That file holds far more variants around the 16 genes than a "
+                "sequencing VCF should, so it was not analysed."
+            )
 
     rows.sort(key=lambda r: (r[0], r[1]))
     chroms = sorted({r[0] for r in rows})

@@ -150,7 +150,7 @@ def test_workdir_removed_after_failure(tmp_path):
     job = store.submit(work)
     _wait(job)
     assert job.state is JobState.ERROR
-    assert job.error == "boom"
+    assert "boom" not in job.error, "an unplanned error can hold paths or data"
     assert not workdir.exists()
 
 

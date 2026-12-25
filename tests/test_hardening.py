@@ -6,7 +6,7 @@ import pytest
 
 from app import create_app
 from app.config import Config
-from app.pgx import pipeline
+from app.pgx import pipeline, vcf
 from app.pgx.catalog import get_catalog
 from app.pgx.pipeline import GenotypeResult
 from app.pgx.service import _build_report
@@ -194,3 +194,191 @@ def test_tool_failures_never_show_raw_stderr():
     message = str(err.value)
     assert "out of order" in message
     assert "/var/folders" not in message and "tabix" not in message
+
+
+# -- attacks tried on 2026-12-25 (I27) -------------------------------------
+
+
+def _post(client, data, name="x.vcf", **headers):
+    import io
+
+    return client.post(
+        "/submit",
+        data={"drug": "codeine", "file": (io.BytesIO(data), name)},
+        content_type="multipart/form-data",
+        headers={"Accept": "application/json", **headers},
+    )
+
+
+def _hostile(tmp_path, body: bytes, name="bomb.vcf.gz"):
+    import gzip
+
+    path = tmp_path / name
+    path.write_bytes(gzip.compress(b"##fileformat=VCFv4.2\n" + body, 9))
+    return path
+
+
+def test_endless_line_is_refused(tmp_path):
+    """3 MB of gzip took the server to 3.5 GB of memory."""
+    path = _hostile(tmp_path, b"A" * (vcf.MAX_LINE + (2 << 20)))
+    with pytest.raises(vcf.VcfError, match="unpacks"):
+        vcf.inspect_vcf(path)
+
+
+def test_zip_bomb_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(vcf, "RATIO_FROM", 1 << 20)
+    path = _hostile(tmp_path, b"##x\n" * (4 << 20))
+    with pytest.raises(vcf.VcfError, match="unpacks"):
+        vcf.inspect_vcf(path)
+
+
+def test_too_many_people_is_refused(tmp_path):
+    path = tmp_path / "crowd.vcf"
+    columns = _BODY.split("\n")[0].split("\t")[:9]
+    names = [f"S{i}" for i in range(vcf.MAX_PEOPLE + 1)]
+    path.write_text("##fileformat=VCFv4.2\n" + "\t".join(columns + names) + "\n")
+    with pytest.raises(vcf.VcfError, match="people"):
+        vcf.inspect_vcf(path)
+
+
+@pytest.mark.parametrize("text", ["\u00b2", "9" * 5000, "-1", "", "1e5"])
+def test_odd_position_refuses_the_file(tmp_path, text):
+    """Skipping the line could lose the variant that decides a result."""
+    from app.pgx import reference
+
+    path = tmp_path / "x.vcf"
+    path.write_text("##fileformat=VCFv4.2\n" + _BODY.replace("42126611", text))
+    with pytest.raises(vcf.VcfError, match="position"):
+        list(reference.records(path))
+
+
+def test_damaged_gzip_has_a_plain_message(tmp_path):
+    path = _hostile(tmp_path, b"##x\n" * 9000)
+    path.write_bytes(path.read_bytes()[:-20])
+    with pytest.raises(vcf.VcfError, match="damaged"):
+        vcf.inspect_vcf(path)
+
+
+def test_errors_never_name_the_exception():
+    told = pipeline._explain(ValueError("/tmp/pharmcare-jobs/job-1/input.vcf.gz"), "TPMT")
+    assert "/tmp" not in told
+
+
+def test_client_cannot_choose_its_address_behind_a_proxy(tmp_path, no_real_jobs):
+    config = Config(
+        environment="test", work_root=tmp_path / "jobs", rate_limit_per_hour=1, trust_proxy=True
+    )
+    client = create_app(config).test_client()
+    body = ("##fileformat=VCFv4.2\n" + _BODY).encode()
+    codes = [
+        _post(client, body, **{"X-Forwarded-For": f"{i}.1.1.1, 9.9.9.9"}).status_code
+        for i in range(2)
+    ]
+    assert codes == [202, 429]
+
+
+def test_other_sites_cannot_start_a_check(tmp_path, no_real_jobs):
+    client = create_app(Config(environment="test", work_root=tmp_path / "jobs")).test_client()
+    body = ("##fileformat=VCFv4.2\n" + _BODY).encode()
+    assert _post(client, body, **{"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert _post(client, body, **{"Sec-Fetch-Site": "same-origin"}).status_code == 202
+
+
+def test_one_client_cannot_hold_every_thread():
+    from app.ratelimit import UploadGate
+
+    gate = UploadGate(total=3, each=2)
+    with gate.slot("a") as one, gate.slot("a") as two, gate.slot("a") as three:
+        assert (one, two, three) == (True, True, False)
+        with gate.slot("b") as other, gate.slot("c") as full:
+            assert other and not full
+    with gate.slot("a") as again:
+        assert again
+
+
+def test_results_expire_without_a_new_submission():
+    import time
+
+    from app.jobs import JobStore
+
+    store = JobStore(max_workers=1, ttl_seconds=0)
+    job = store.submit(lambda job: ["a result"])
+    end = time.monotonic() + 5
+    while job.finished_at is None and time.monotonic() < end:
+        time.sleep(0.01)
+    time.sleep(0.02)
+    assert store.get(job.id) is None
+    while store._jobs and time.monotonic() < end:
+        time.sleep(0.05)
+    assert not store._jobs, "the result must leave memory on its own"
+
+
+def test_uploads_left_by_a_crash_are_removed(tmp_path):
+    import os
+
+    old, new = tmp_path / "job-old", tmp_path / "job-new"
+    old.mkdir()
+    new.mkdir()
+    os.utime(old, (0, 0))
+    create_app(Config(environment="test", work_root=tmp_path))
+    assert not old.exists() and new.exists()
+
+
+def test_browser_features_are_refused_on_both_copies(tmp_path):
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "cloudflare"))
+    try:
+        import build
+    finally:
+        sys.path.pop(0)
+    client = create_app(Config(environment="production", work_root=tmp_path)).test_client()
+    sent = client.get("/").headers
+    hosted = build.headers("x")
+    for name in ("Permissions-Policy", "Strict-Transport-Security", "Cross-Origin-Opener-Policy"):
+        assert f"  {name}: {sent[name]}\n" in hosted
+
+
+def test_half_a_request_does_not_hold_a_thread(tmp_path):
+    """Forty stalled connections stopped the whole site."""
+    import os
+    import socket
+    import subprocess
+    import sys
+    import time
+
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    start = (
+        "import app.worker as w; w.HEAD_SECONDS = 1; "
+        "from gunicorn.app.wsgiapp import run; run()"
+    )
+    options = ["--bind", f"127.0.0.1:{port}", "--threads", "2"]
+    options += ["--worker-class", "app.worker.PatientWorker", "app:create_app()"]
+    server = subprocess.Popen(
+        [sys.executable, "-c", start, *options],
+        env={**os.environ, "APP_ENV": "test", "WORK_ROOT": str(tmp_path)},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        end = time.monotonic() + 40
+        while time.monotonic() < end:
+            try:
+                socket.create_connection(("127.0.0.1", port), 1).close()
+                break
+            except OSError:
+                time.sleep(0.2)
+        stalled = [socket.create_connection(("127.0.0.1", port), 5) for _ in range(4)]
+        for s in stalled:
+            s.sendall(b"GET / HTTP/1.1\r\nHost: x\r\nX-a: ")
+        time.sleep(0.3)
+        with socket.create_connection(("127.0.0.1", port), 20) as s:
+            s.sendall(b"GET /about HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            assert s.recv(64).startswith(b"HTTP/1.1 200")
+    finally:
+        server.terminate()
+        server.wait(10)

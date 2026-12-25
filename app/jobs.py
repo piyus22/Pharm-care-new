@@ -114,8 +114,10 @@ class JobStore:
             result = func(job)
         except Exception as exc:  # noqa: BLE001 - boundary of a worker thread
             outcome = JobState.ERROR
-            # Only the message reaches the user; the traceback goes to logs.
-            error = str(exc) or exc.__class__.__name__
+            # Only messages written for the user reach them. Any other can hold
+            # a server path or a piece of the file.
+            safe = getattr(exc, "user_safe", False) and str(exc)
+            error = safe or "The check did not finish. Check that the file is a valid VCF."
             log.exception("Job %s failed", job.id[:8])
         finally:
             self._cleanup_workdir(job)
@@ -125,6 +127,12 @@ class JobStore:
         job.step = "Complete" if outcome is JobState.DONE else "Failed"
         job.finished_at = time.monotonic()
         job.state = outcome  # published last, on purpose
+
+        # Results are about someone's health, so they go on time even when no
+        # later submission comes to sweep them out.
+        sweep = threading.Timer(self._ttl + 1, self._reap)
+        sweep.daemon = True
+        sweep.start()
 
     @staticmethod
     def _cleanup_workdir(job: Job) -> None:
@@ -146,7 +154,11 @@ class JobStore:
 
     def get(self, job_id: str) -> Job | None:
         with self._lock:
-            return self._jobs.get(job_id)
+            job = self._jobs.get(job_id)
+        return None if job is None or self._expired(job) else job
+
+    def _expired(self, job: Job) -> bool:
+        return job.finished_at is not None and time.monotonic() - job.finished_at > self._ttl
 
     def active_count(self) -> int:
         with self._lock:
@@ -156,13 +168,8 @@ class JobStore:
 
     def _reap(self) -> None:
         """Drop finished jobs past their TTL so memory stays bounded."""
-        now = time.monotonic()
         with self._lock:
-            stale = [
-                jid
-                for jid, job in self._jobs.items()
-                if job.finished_at is not None and now - job.finished_at > self._ttl
-            ]
+            stale = [jid for jid, job in self._jobs.items() if self._expired(job)]
             for jid in stale:
                 del self._jobs[jid]
         if stale:

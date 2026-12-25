@@ -13,6 +13,9 @@ const PACKAGES = ['pandas', 'scikit-learn', 'pysam', 'biopython', 'jinja2'];
 // The app itself keeps 200,000 bases either side of a gene. A little more here
 // means this filter can never be the one that decides.
 const MARGIN = 250000;
+// Far above any real file. A small packed file can unpack without end.
+const MAX_LINE = 8 * 1024 * 1024;
+const MAX_KEPT = 400 * 1024 * 1024;
 
 const say = (step) => postMessage({ step });
 const get = async (path) => {
@@ -92,6 +95,11 @@ const near = (py, file) => {
   };
 
   let rest = new Uint8Array(0);
+  let size = 0;
+  const take = (line) => {
+    size += line.length;
+    kept.push(line);
+  };
   const scan = (chunk, last) => {
     let b = chunk;
     if (rest.length) {
@@ -101,9 +109,11 @@ const near = (py, file) => {
     }
     let from = 0;
     for (let to; (to = b.indexOf(10, from)) !== -1; from = to + 1)
-      if (keep(b, from, to)) kept.push(b.slice(from, to + 1));
+      if (keep(b, from, to)) take(b.slice(from, to + 1));
     rest = b.slice(from);
-    if (last && rest.length && keep(rest, 0, rest.length)) kept.push(rest);
+    if (rest.length > MAX_LINE || size > MAX_KEPT)
+      throw new Error('That file unpacks to far more than a VCF should, so it was not read.');
+    if (last && rest.length && keep(rest, 0, rest.length)) take(rest);
   };
 
   // Python's own gzip reader: it handles bgzip's many small parts, and it

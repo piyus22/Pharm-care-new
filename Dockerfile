@@ -55,10 +55,12 @@ RUN chmod +x /usr/local/bin/fetch_bundle.sh && /usr/local/bin/fetch_bundle.sh
 
 COPY . .
 
-# Run unprivileged. /tmp is the only writable path the app needs.
+# Run unprivileged, and leave the code owned by root: a break-in could not
+# rewrite the app. /tmp is the only writable path it needs.
 RUN useradd --create-home --uid 10001 pharmcare \
     && mkdir -p "$WORK_ROOT" \
-    && chown -R pharmcare:pharmcare "$WORK_ROOT" /app
+    && chown pharmcare:pharmcare "$WORK_ROOT" \
+    && chmod -R a+rX /app
 USER pharmcare
 
 EXPOSE 8080
@@ -68,5 +70,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
 
 # One worker, several threads: the job store is per-process, so multiple
 # workers would scatter jobs and make status polls fail at random.
+# The access log leaves out addresses and paths: a job's path opens its result.
 # --timeout 0 because genotyping legitimately runs for minutes.
-CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 8 --timeout 0 --access-logfile - 'app:create_app()'"]
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --worker-class app.worker.PatientWorker --threads 32 --timeout 0 --access-logfile - --access-logformat '%(t)s %(m)s %(s)s %(L)s' 'app:create_app()'"]

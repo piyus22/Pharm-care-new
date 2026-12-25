@@ -9,6 +9,24 @@ invariants that must not regress.
 
 ## [Unreleased]
 
+### Security
+- A small packed file could unpack without end and take the server's memory
+  (3 MB reached 3.5 GB). Files are now bounded as they are read, on the server
+  and in the browser.
+- Half-sent requests and stalled uploads could hold every thread. Both now have
+  time limits, and one address may hold two uploads.
+- Behind a proxy, a client could invent its address and skip the hourly limit.
+- Error messages could name folders on the server. Only messages written for
+  the reader are shown.
+- Results leave memory when they expire, not at the next submission, and
+  uploads left by a crash are removed at the next start.
+- Other sites can no longer start a check from a visitor's browser.
+- Flask 3.1.3, which fixes PYSEC-2026-2151.
+- The builds accept only the reviewed reference data and Python runtime, CI has
+  read-only access, and the image's code cannot be changed by the app.
+- A line with an unreadable position refuses the file. It was skipped, which
+  could lose the variant that decides a result.
+
 ### Fixed
 - The Docker image builds again: `ncls` and `sorted_nearest` have no ready-made
   file for Python 3.13, so the image now compiles them.

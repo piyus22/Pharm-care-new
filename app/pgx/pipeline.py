@@ -35,6 +35,8 @@ log = logging.getLogger(__name__)
 class PipelineError(Exception):
     """Raised when genotyping fails. Message is safe to show a user."""
 
+    user_safe = True
+
 
 class BundleMissingError(PipelineError):
     """The pypgx-bundle reference data is absent or incomplete."""
@@ -127,7 +129,7 @@ def run(
         from pypgx import sdk
         from pypgx.api import pipeline as pypgx_pipeline
     except ImportError as exc:  # pragma: no cover - environment dependent
-        raise PipelineError(f"PyPGx is not installed: {exc}") from None
+        raise PipelineError("PyPGx is not installed.") from exc
 
     missing = check_bundle([gene], assembly=assembly)
     if missing:
@@ -138,7 +140,7 @@ def run(
 
     variants = variants.resolve()
     if not variants.exists():
-        raise PipelineError(f"Input VCF not found: {variants}")
+        raise PipelineError("The prepared VCF is missing.")
 
     # PyPGx calls os.mkdir(output) -- single level, and it fails if the
     # directory already exists. So the parent must exist and the target must
@@ -181,7 +183,8 @@ def run(
     try:
         frame = sdk.Archive.from_file(str(results_archive)).data
     except Exception as exc:
-        raise PipelineError(f"Could not read PyPGx results: {exc}") from None
+        log.exception("Could not read PyPGx results for %s", gene)
+        raise PipelineError(f"The result for {gene} could not be read.") from exc
 
     if frame is None or frame.empty:
         raise PipelineError(
@@ -248,7 +251,8 @@ def _explain(exc: Exception, gene: str) -> str:
             "Chromosome naming in the VCF did not match the selected genome "
             "assembly. Check whether your data is GRCh37 or GRCh38."
         )
-    return f"Genotyping failed for {gene}: {text[:300]}"
+    # Not the exception itself: it can name server paths. It is in the log.
+    return "This gene could not be read from the file. Check that it is a valid VCF."
 
 
 def job_workdir(root: Path, job_id: str) -> Path:

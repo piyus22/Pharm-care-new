@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import threading
 import time
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
+from contextlib import contextmanager
 
 
 class RateLimiter:
@@ -33,17 +34,31 @@ class RateLimiter:
             return True
         now = time.monotonic()
         with self._lock:
-            hits = self._hits[key]
-            while hits and now - hits[0] > self.window:
-                hits.popleft()
+            hits = self._recent(key, now)
             if len(hits) >= self.limit:
                 return False
             hits.append(now)
             # Keep the table from growing without bound.
             if len(self._hits) > 10_000:
-                for stale in [k for k, v in self._hits.items() if not v]:
-                    del self._hits[stale]
+                for k in list(self._hits):
+                    if not self._recent(k, now):
+                        del self._hits[k]
             return True
+
+    def _recent(self, key: str, now: float) -> deque[float]:
+        hits = self._hits[key]
+        while hits and now - hits[0] > self.window:
+            hits.popleft()
+        return hits
+
+    def blocked(self, key: str) -> bool:
+        """Whether ``allow`` would refuse, without counting an attempt."""
+        with self._lock:
+            return (
+                self.limit > 0
+                and key in self._hits
+                and len(self._recent(key, time.monotonic())) >= self.limit
+            )
 
     def retry_after(self, key: str) -> int:
         """Seconds until ``key`` may try again."""
@@ -52,3 +67,33 @@ class RateLimiter:
             if not hits:
                 return 0
             return max(1, int(self.window - (time.monotonic() - hits[0])))
+
+
+class UploadGate:
+    """Caps uploads in progress.
+
+    A request thread is held for as long as its upload takes, so a few clients
+    sending a byte at a time could otherwise hold every thread there is.
+    """
+
+    def __init__(self, total: int = 4, each: int = 2):
+        self.total = total
+        self.each = each
+        self._now: Counter[str] = Counter()
+        self._lock = threading.Lock()
+
+    @contextmanager
+    def slot(self, key: str):
+        """Yields True with a place held, or False when there is none."""
+        with self._lock:
+            free = self._now.total() < self.total and self._now[key] < self.each
+            if free:
+                self._now[key] += 1
+        try:
+            yield free
+        finally:
+            if free:
+                with self._lock:
+                    self._now[key] -= 1
+                    if not self._now[key]:
+                        del self._now[key]

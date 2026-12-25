@@ -34,6 +34,14 @@ git clone --depth 1 --branch "$PYPGX_VERSION" --filter=blob:none --sparse \
     "$REPO" "$BUNDLE_DIR"
 
 cd "$BUNDLE_DIR"
+# A tag can be moved, and the bundle holds pickled models, which run code when
+# they are loaded. So only the commit that was reviewed is accepted.
+PINNED="0.27.0 e59b8a45a22ae13ed7fba6c690dd2affd517028d"
+if [ "$PYPGX_VERSION $(git rev-parse HEAD)" != "$PINNED" ]; then
+  echo "error: this is not the reviewed pypgx-bundle ($PINNED)" >&2
+  cd / && rm -rf "$BUNDLE_DIR"
+  exit 1
+fi
 # Leading slashes anchor each pattern to a single file; without them git
 # treats them as loose matches and warns for every entry.
 PATHS=""

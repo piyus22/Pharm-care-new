@@ -49,6 +49,7 @@ names no guard at all. Adding an invariant without a test will fail CI.
 | I24 | The genome dropdown never overrules the variants; a disagreement is stated on the result | It is I18 by another route: a wrong pick would genotype on the wrong build with no error | `test_dropdown_never_overrules_the_variants` |
 | I25 | A result's headline repeats only amounts found in CPIC's sentence, is never kinder than the label, and only an exact, unconditional "usual dose" joins the usual-dose list | The headline is what gets read. A dose worked out here, or an unsettled result filed under "usual", would be v1's verdict again | `test_conclusions_never_say_more_than_cpic`, `test_an_unsettled_result_is_never_filed_under_the_usual_dose` |
 | I26 | The hosted copy writes the same result page as the server, and sends no part of the file anywhere | Two versions that disagree would mean one is wrong, and the site's promise is that DNA stays on the device | `test_same_page_as_the_server`, `test_same_page_when_beagle_runs_in_the_browser`, `test_nothing_of_the_file_is_left_or_sent` |
+| I27 | A file from a stranger is read within bounds (unpacked size, line length, people), and an unplanned error never shows its own text | 3 MB of gzip took 3.5 GB of memory; PyPGx errors named the upload folder | `test_endless_line_is_refused`, `test_zip_bomb_is_refused`, `test_errors_never_name_the_exception`, `test_a_hostile_file_cannot_run_script_or_fill_memory` |
 
 ---
 
@@ -191,6 +192,22 @@ assumption.
 ---
 
 ## Session log
+
+### 2026-12-25 (security) — the app attacked, and hardened
+- Attacks that worked on a local copy: an endless line in a small gzip, 40
+  half-sent requests, a forged `X-Forwarded-For` behind a trusted proxy (the
+  first hop is the client's own text; the last is the proxy's), and errors that
+  named the upload folder. Results stayed in memory until the next submission.
+- Attacks that did not: script and paths in the sample name, path traversal,
+  shell characters, unknown medicines or examples, reading another job.
+- `app/worker.py` exists because gunicorn's threaded worker waits without limit
+  for a request's first lines. Hosts that buffer requests do not need it.
+- Rejected: HSTS `preload` and `includeSubDomains`, which would bind other
+  sites on the same domain. Rejected: loading CheerpJ from here, which its free
+  license does not allow. It stays the one outside party whose code runs next
+  to a visitor's DNA, in its own worker that can reach only its own address.
+- Known and left: Pillow 13.0.0 has CVE-2026-137940 with no fixed version. It
+  arrives with matplotlib, and the app never opens or draws an image.
 
 ### 2026-12-25 (published) — README, Docker image, public repository
 - First push to `piyus22/Pharm-care-new`, public. Names and an old server

@@ -30,12 +30,15 @@ sys.path[:0] = [str(ROOT), str(HERE / "beagle-patch")]
 
 PYODIDE = "0.29.3"  # Python 3.13 and pandas 2.3, the versions the server is tested on
 PYODIDE_URL = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE}/full"
-PYODIDE_CORE = (
-    "pyodide.js",
-    "pyodide.asm.js",
-    "pyodide.asm.wasm",
-    "python_stdlib.zip",
-)
+#: These run on every visitor's device, so the build takes these exact files or
+#: none. The lock file holds the same for the packages.
+PYODIDE_CORE = {
+    "pyodide-lock.json": "3256ffc76388de0e37f4b34d42ab484268d1afc675179ff97b2a5bb14f84ccac",
+    "pyodide.js": "718d40f1c015dd25ec724cc8fc4e2325d6a45a92ae225121ff6953f224a16f72",
+    "pyodide.asm.js": "1263f02b5b26099b96112378156f242dd98b39a8201ba7765e5fe3d455c5ce91",
+    "pyodide.asm.wasm": "e2f4ee75b325e35eb31bfb8c613d4dd5098f5502c156a97847686875b5025480",
+    "python_stdlib.zip": "4298b6ee445cb724c3973437da47789752b9e6ff4e26619026b283ec801fc46b",
+}
 #: The same names as PACKAGES in engine/check.js.
 PACKAGES = ("pandas", "scikit-learn", "pysam", "biopython", "jinja2")
 #: Cloudflare Pages refuses a larger file, and more files than this by drag and drop.
@@ -53,6 +56,10 @@ PAGES = {
     "main.terms": ("/terms", "terms.html"),
 }
 
+#: Browser features the site never uses, refused outright. As in app/web/routes.py.
+PERMISSIONS_POLICY = (
+    "camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()"
+)
 PAGE_CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
     "font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'self'; "
@@ -68,7 +75,7 @@ JAVA_CSP = (
 )
 
 
-def download(name: str, sha256: str | None, cache: Path) -> Path:
+def download(name: str, sha256: str, cache: Path) -> Path:
     """A Pyodide file, kept between builds and checked against its lock file."""
     path = cache / name
     if not path.exists():
@@ -77,14 +84,14 @@ def download(name: str, sha256: str | None, cache: Path) -> Path:
         with urllib.request.urlopen(f"{PYODIDE_URL}/{name}", timeout=120) as r, part.open("wb") as f:
             shutil.copyfileobj(r, f)
         part.rename(path)
-    if sha256 and hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
         path.unlink()
         raise SystemExit(f"{name} is not the file Pyodide published. Run the build again.")
     return path
 
 
 def python_for_browsers(target: Path, cache: Path) -> None:
-    lock_path = download("pyodide-lock.json", None, cache)
+    lock_path = download("pyodide-lock.json", PYODIDE_CORE["pyodide-lock.json"], cache)
     packages = json.loads(lock_path.read_text())["packages"]
     wanted: set[str] = set()
 
@@ -97,9 +104,8 @@ def python_for_browsers(target: Path, cache: Path) -> None:
     for name in PACKAGES:
         add(name)
     target.mkdir(parents=True)
-    shutil.copy(lock_path, target)
-    for name in PYODIDE_CORE:
-        shutil.copy(download(name, None, cache), target)
+    for name, sha256 in PYODIDE_CORE.items():
+        shutil.copy(download(name, sha256, cache), target)
     for name in sorted(wanted):
         item = packages[name]
         shutil.copy(download(item["file_name"], item["sha256"], cache), target)
@@ -230,6 +236,9 @@ def headers(build_id: str) -> str:
         "  X-Content-Type-Options: nosniff\n"
         "  X-Frame-Options: DENY\n"
         "  Referrer-Policy: no-referrer\n"
+        f"  Permissions-Policy: {PERMISSIONS_POLICY}\n"
+        "  Strict-Transport-Security: max-age=31536000\n"
+        "  Cross-Origin-Opener-Policy: same-origin\n"
         "  X-Robots-Tag: noindex\n"
         f"/static/*\n{keep}"
         f"/engine/*\n{keep}"
