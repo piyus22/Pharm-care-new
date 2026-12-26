@@ -163,10 +163,6 @@ Tests that read real genes need the reference data
 | `deploy/` | Cloud Run script and notes on other hosts |
 | `tests/` | Everything above, checked |
 
-Read [DEVLOG.md](DEVLOG.md) before changing code. It lists the rules that must
-not be broken and why. [CHANGELOG.md](CHANGELOG.md) lists what changed, and
-[docs/why-a-rewrite.md](docs/why-a-rewrite.md) compares this version with the
-first one.
 
 ## Credits
 
