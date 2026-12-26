@@ -2,6 +2,8 @@
 
 **A free tool that reads your DNA file and shows how your genes may affect your medicines.**
 
+### [Open PharmCare](https://pharm-care.piyus23-pm.workers.dev/)
+
 ![The PharmCare home page: a silver pack of pills beside the name](docs/screenshot-home.png)
 
 Your genes can change how a medicine works for you. Give PharmCare a VCF file
@@ -13,6 +15,8 @@ own words, with a link to the source.
 - **59 medicines, 16 genes.** Search by medicine or brand name.
 - **The conclusion comes first**, such as "Consider starting 25% lower". The
   amount is always CPIC's.
+- **96.8% agreement** with published gene results, 602 of 622
+  ([how it was tested](#accuracy)).
 - **Your DNA stays with you.** The free hosted version runs inside your
   browser and never uploads the file.
 - **No file? Try an example.** Four public samples run in one click.
@@ -24,6 +28,36 @@ own words, with a link to the source.
 | Choose your medicines | Read the results |
 |---|---|
 | ![The tool page, with six medicines chosen and their pills in the pack](docs/screenshot-tool.png) | ![The results page, with "Avoid the usual dose" for clopidogrel at the top](docs/screenshot-result.png) |
+
+## Accuracy
+
+PharmCare's gene reading, done by PyPGx, was compared with published results for
+143 people. It agreed in **602 of 622 cases, 96.8%** (95% confidence interval
+about 95% to 98%).
+
+<p align="center"><img src="docs/how-it-was-tested.png" width="640" alt="Flow chart. 143 people lead to published results and to DNA files read by PharmCare. One table turns both into a type. Of 707 results, 85 are left out and 622 compared: 602 match and 20 differ, an agreement of 96.8%."></p>
+
+**Why 143 people?** The [1000 Genomes Project](https://pmc.ncbi.nlm.nih.gov/articles/PMC9439720/)
+has published the genomes of 3,202 volunteers. Of those, 168 are also in the
+results table of the CDC's [GeT-RM program](https://pubmed.ncbi.nlm.nih.gov/40122159/),
+and 143 have a result for a gene PharmCare reads. All 143 were used.
+
+| Gene | Agreed | |
+|---|---|---|
+| CYP2C9 | 100 of 100 | 100% |
+| CYP2C19 | 99 of 99 | 100% |
+| CYP3A5 | 88 of 88 | 100% |
+| TPMT | 88 of 88 | 100% |
+| UGT1A1 | 15 of 15 | 100% |
+| NUDT15 | 6 of 6 | 100% |
+| CYP2B6 | 72 of 73 | 98.6% |
+| SLCO1B1 | 53 of 57 | 93.0% |
+| CYP2D6 | 81 of 96 | 84.4% |
+
+- CYP2D6 is lowest mainly because a VCF does not show extra or missing copies.
+- The other seven genes have no results in that table for these people.
+- This tests how genes are read, not whether the advice helps patients. It is
+  our own test, not a peer-reviewed study.
 
 ## Run it on your computer
 
@@ -138,9 +172,8 @@ first one.
 
 Gene reading by [PyPGx](https://pypgx.readthedocs.io/) (Steven Lee). Guideline
 text from [CPIC](https://cpicpgx.org/), as shipped with PyPGx. Phasing by
-Beagle. Example files from the 1000 Genomes Project,
-one test file from Genome in a Bottle. The hosted version is
-built with [CheerpJ](https://cheerpj.com) and [Pyodide](https://pyodide.org).
+Beagle. Example files from the 1000 Genomes Project, one
+test file from Genome in a Bottle. The hosted version is built with [CheerpJ](https://cheerpj.com) and [Pyodide](https://pyodide.org).
 
 PharmCare began as a group project,
 [docmab23/PharmCare](https://github.com/docmab23/PharmCare). This version is a

@@ -38,6 +38,7 @@ invariants that must not regress.
   Firefox had no graphics to draw the pack with.
 
 ### Documentation
+- README: the live address, and an accuracy section with how it was measured.
 - README rewritten for the current app, with new screenshots. The comparison
   with v1 moved to `docs/why-a-rewrite.md`.
 
