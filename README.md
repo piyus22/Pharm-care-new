@@ -138,7 +138,8 @@ first one.
 
 Gene reading by [PyPGx](https://pypgx.readthedocs.io/) (Steven Lee). Guideline
 text from [CPIC](https://cpicpgx.org/), as shipped with PyPGx. Phasing by
-Beagle. Example files from the 1000 Genomes Project. The hosted version is
+Beagle. Example files from the 1000 Genomes Project,
+one test file from Genome in a Bottle. The hosted version is
 built with [CheerpJ](https://cheerpj.com) and [Pyodide](https://pyodide.org).
 
 PharmCare began as a group project,

@@ -29,6 +29,12 @@ log = logging.getLogger(__name__)
 
 ProgressFn = Callable[[str], None]
 
+#: Why a gene read two ways is not answered (see :mod:`app.pgx.balance`).
+FAINT_NOTE = (
+    "some of its signals in this file are too faint to trust, and they change "
+    "the result. Reads from a similar gene can cause this."
+)
+
 
 @dataclass
 class GeneCall:
@@ -261,6 +267,9 @@ def _build_report(
                     note=failures.get(gene, "No genotype returned for this sample."),
                 )
             )
+            phenotypes[gene] = ""
+        elif match.otherwise is not None:
+            report.calls.append(GeneCall(gene=gene, called=False, note=FAINT_NOTE))
             phenotypes[gene] = ""
         else:
             report.calls.append(

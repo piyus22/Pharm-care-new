@@ -28,6 +28,10 @@ invariants that must not regress.
   could lose the variant that decides a result.
 
 ### Fixed
+- The hosted copy could stand still for 5 minutes on one gene. It now notices
+  within seconds and carries on, and a long step says "Still working".
+- A gene whose result hangs on signals too faint to trust, often reads from a
+  similar gene, is no longer reported from them. The page says why.
 - The Docker image builds again: `ncls` and `sorted_nearest` have no ready-made
   file for Python 3.13, so the image now compiles them.
 - CI: the Docker check looked for a space the health page does not print, and

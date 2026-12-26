@@ -50,6 +50,7 @@ names no guard at all. Adding an invariant without a test will fail CI.
 | I25 | A result's headline repeats only amounts found in CPIC's sentence, is never kinder than the label, and only an exact, unconditional "usual dose" joins the usual-dose list | The headline is what gets read. A dose worked out here, or an unsettled result filed under "usual", would be v1's verdict again | `test_conclusions_never_say_more_than_cpic`, `test_an_unsettled_result_is_never_filed_under_the_usual_dose` |
 | I26 | The hosted copy writes the same result page as the server, and sends no part of the file anywhere | Two versions that disagree would mean one is wrong, and the site's promise is that DNA stays on the device | `test_same_page_as_the_server`, `test_same_page_when_beagle_runs_in_the_browser`, `test_nothing_of_the_file_is_left_or_sent` |
 | I27 | A file from a stranger is read within bounds (unpacked size, line length, people), and an unplanned error never shows its own text | 3 MB of gzip took 3.5 GB of memory; PyPGx errors named the upload folder | `test_endless_line_is_refused`, `test_zip_bomb_is_refused`, `test_errors_never_name_the_exception`, `test_a_hostile_file_cannot_run_script_or_fill_memory` |
+| I28 | A gene whose faint signals change its phenotype is not answered, and the page says why. The reading without them is never shown as a result | NA12878's CYP2D6 came out \*20/\*86 instead of \*3/\*4 from one caller; the reverse mistake is as possible | `test_a_gene_read_two_ways_is_not_answered`, `test_faint_signals_are_found_and_explained` |
 
 ---
 
@@ -192,6 +193,28 @@ assumption.
 ---
 
 ## Session log
+
+### 2026-12-26 — Java's freeze, and signals from a similar gene
+Both came from a test of the live site with two public files of NA12878.
+
+- **The freeze.** On Java 8 Beagle hung in 7 of 145 runs of one gene, always
+  after its last phasing step and before its closing lines. The result file was
+  then complete but for gzip's 28-byte end marker, so Java hangs closing its
+  files. The page now gives that part as long as the whole run took (8 s at
+  least), then starts Java again, three times at most. It used to wait 5
+  minutes. The entry below that says Java 8 never hangs (31 of 31) was luck.
+- Rejected: using the file a hung run left (nothing proves it is whole), and a
+  second Java beside the first (both write to the same browser storage).
+- **Faint signals.** In the GATK4 file 138 of 257 mixed CYP2D6 calls had under
+  22% of the reads, most likely from the \*68 hybrid. `app/pgx/balance.py` finds
+  such calls. If one sits where PyPGx names an allele, the gene is read again
+  without them, and two different phenotypes mean no answer (I28).
+- **The second reading is not used as the answer.** It was right for NA12878,
+  but among 110 people of the 1000 Genomes Project with published CYP2D6
+  results no other file needed it, so one person is all the evidence there is.
+  A first rule without `CHANCE` flagged one of the 110, NA07056, and there the
+  second reading was the wrong one (4 of 24 reads, which chance explains).
+- The check needs read counts (`AD`). Files without them are read as before.
 
 ### 2026-12-25 (security) — the app attacked, and hardened
 - Attacks that worked on a local copy: an endless line in a small gzip, 40

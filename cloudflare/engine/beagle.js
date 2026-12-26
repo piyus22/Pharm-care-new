@@ -10,7 +10,11 @@
 const BASE = new URL('.', location.href).href;
 const lines = [];
 for (const kind of ['log', 'info', 'warn', 'error'])
-  console[kind] = (...said) => lines.push(said.join(' '));
+  console[kind] = (...said) => {
+    lines.push(said.join(' '));
+    // All that is left now is to write the answer and close the files.
+    if (/Phasing iteration 12\b/.test(lines.at(-1))) postMessage({ closing: true });
+  };
 
 const setUp = async () => {
   importScripts('https://cjrtnc.leaningtech.com/5.0/loader.js');

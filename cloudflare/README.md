@@ -44,7 +44,9 @@ To update, build again and choose **Create a new deployment** in the project.
 Python is Pyodide 0.29.3, which has the same Python (3.13) and pandas (2.3) as
 the server. Newer Pyodide has pandas 3, which PyPGx does not work with.
 
-Beagle must run on Java 8 in CheerpJ. On 17 and 21 it sometimes never ends.
+Beagle must run on Java 8 in CheerpJ. On 17 and 21 it sometimes never ends. On 8
+it still hangs about 1 time in 20 while closing its files, so `engine.js` starts
+it again.
 
 After changing `AppendStream.java`, compile it again:
 

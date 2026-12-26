@@ -15,6 +15,7 @@ import json
 import os
 import re
 import shutil
+import time
 import zipfile
 from pathlib import Path
 
@@ -162,6 +163,37 @@ def test_same_page_when_beagle_runs_in_the_browser(page, folder, tmp_path):
     assert page.outside and all(
         url.startswith("https://cjrtnc.leaningtech.com/") for url in page.outside
     )
+
+
+def test_a_gene_read_two_ways_looks_the_same_here(page, folder, tmp_path):
+    file = ROOT / "tests" / "data" / "faint-cyp2d6.vcf"
+    shown = in_browser(page, file, ["codeine"])
+    assert "too faint to trust" in shown
+    assert shown == from_server(file, ["codeine"], folder, tmp_path)
+
+
+def test_java_that_hangs_at_the_end_is_started_again(browser, site, tmp_path):
+    """It printed its last step and then never answered: seen in 1 gene of 20."""
+    file = unphased(tmp_path / "unphased.vcf", ("CYP3A5",))
+    tab = browser.new_page()
+    tab.set_default_timeout(100_000)
+    workers = []
+
+    def first_hangs(route):
+        workers.append(1)
+        if len(workers) > 1:
+            return route.continue_()
+        answer = route.fetch()
+        stuck = "onmessage = () => postMessage({ closing: true });"
+        return route.fulfill(response=answer, body=stuck)
+
+    tab.context.route("**/beagle.js", first_hangs)
+    tab.goto(f"{site}/analyse")
+    began = time.monotonic()
+    assert "Tacrolimus" in in_browser(tab, file, ["tacrolimus"]).title()
+    assert len(workers) >= 2
+    assert time.monotonic() - began < 90
+    tab.context.close()
 
 
 def test_nothing_of_the_file_is_left_or_sent(page, requests, tmp_path):

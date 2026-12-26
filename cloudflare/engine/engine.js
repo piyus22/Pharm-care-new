@@ -5,6 +5,9 @@
 
   const BASE = new URL('.', document.currentScript.src).href;
   const SLOW = 5 * 60 * 1000; // Beagle takes seconds; past this it is stuck
+  const CLOSING = 8 * 1000; // the least it gets to close its files
+  const TRIES = 3;
+  const QUIET = 20 * 1000; // a step longer than this says it is still working
 
   let reader = null;
   const getReader = () => (reader ??= new Worker(`${BASE}check.js`));
@@ -36,25 +39,29 @@
   const once = (ask) =>
     new Promise((done) => {
       java ??= new Worker(`${BASE}beagle.js`);
-      const late = setTimeout(() => done(null), SLOW);
+      const began = performance.now();
+      const give = (answer) => {
+        clearTimeout(late);
+        done(answer);
+      };
+      let late = setTimeout(give, SLOW, null);
       java.onmessage = ({ data }) => {
+        if (!data.closing) return give(data);
+        // Java sometimes hangs while it closes its files (about 1 gene in 20).
+        // That part takes a fraction of the whole, so more than the whole again
+        // is a hang, on a slow device too.
         clearTimeout(late);
-        done(data);
+        late = setTimeout(give, Math.max(CLOSING, performance.now() - began), null);
       };
-      java.onerror = () => {
-        clearTimeout(late);
-        done(null);
-      };
+      java.onerror = () => give(null);
       java.postMessage(ask, [ask.study.buffer, ask.panel.buffer]);
     });
   // Java never gives memory back, and sixteen genes in one worker took 3.8 GB.
   // So each gene gets a fresh one. It starts while Python reads the gene.
   const beagle = async (ask) => {
-    const copy = { ...ask, study: ask.study.slice(), panel: ask.panel.slice() };
-    let answer = await once(ask);
-    await stopJava();
-    if (!answer) {
-      answer = await once(copy);
+    let answer = null;
+    for (let left = TRIES; left && !answer; left--) {
+      answer = await once({ ...ask, study: ask.study.slice(), panel: ask.panel.slice() });
       await stopJava();
     }
     java = new Worker(`${BASE}beagle.js`);
@@ -62,11 +69,20 @@
   };
 
   /** Resolves to the results page as HTML. */
-  const check = (ask, step) =>
+  const check = (ask, step) => {
+    let quiet;
+    const tell = (words) => {
+      clearTimeout(quiet);
+      step(words);
+      quiet = setTimeout(step, QUIET, `${words}. Still working`);
+    };
+    return run(ask, tell).finally(() => clearTimeout(quiet));
+  };
+  const run = (ask, tell) =>
     new Promise((done, fail) => {
       const worker = getReader();
       worker.onmessage = async ({ data }) => {
-        if (data.step) return step(data.step);
+        if (data.step) return tell(data.step);
         if (data.beagle) {
           const answer = await beagle(data.beagle);
           if (!answer.offline) return worker.postMessage({ answer });

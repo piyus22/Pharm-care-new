@@ -26,8 +26,10 @@ import os
 import shutil
 import tempfile
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+
+from . import balance, vcf
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +55,9 @@ class GenotypeResult:
     haplotype1: str = ""
     haplotype2: str = ""
     cnv: str = ""
+    #: What the gene reads as without its faint signals, when that is another
+    #: phenotype (see :mod:`app.pgx.balance`). Neither can then be relied on.
+    otherwise: GenotypeResult | None = None
 
     @property
     def star_alleles(self) -> str:
@@ -118,6 +123,60 @@ def run(
     workdir: Path,
     assembly: str = "GRCh38",
     platform: str = "WGS",
+) -> list[GenotypeResult]:
+    """Genotype ``gene``, a second time without its faint signals if it has any.
+
+    A sample whose two readings give different phenotypes carries the second
+    one in ``otherwise``. The caller must not report either as settled.
+    """
+    options = {"gene": gene, "assembly": assembly, "platform": platform}
+    results = _genotype(variants=variants, workdir=workdir, **options)
+    second = _without_faint(gene, variants, workdir / "second", assembly)
+    if second is None:
+        return results
+    path, touched = second
+    if path is None:
+        others = {}  # every variant was faint
+    else:
+        try:
+            again = _genotype(variants=path, workdir=workdir / "second", **options)
+        except PipelineError:
+            log.warning("Second reading of %s failed", gene)
+            again = []
+        others = {r.sample: r for r in again}
+    out = []
+    for result in results:
+        if result.sample in touched:
+            other = others.get(result.sample) or GenotypeResult(gene, result.sample, "", "")
+            if other.phenotype != result.phenotype:
+                result = replace(result, otherwise=other)
+        out.append(result)
+    return out
+
+
+def _without_faint(gene: str, variants: Path, folder: Path, assembly: str):
+    """The gene's variants without faint ones and whose they were, or None."""
+    from pypgx.api import core
+
+    folder.mkdir(parents=True, exist_ok=True)
+    plain = folder / "clear.vcf"
+    region = core.get_region(gene, assembly=assembly)
+    spots = balance.deciding(gene, assembly)
+    touched = balance.without_faint(variants, region, spots, plain)
+    if not touched:
+        return None
+    if not any(not line.startswith("#") for line in plain.read_text().splitlines()):
+        return None, touched
+    return vcf.prepare(plain, folder).path, touched
+
+
+def _genotype(
+    *,
+    gene: str,
+    variants: Path,
+    workdir: Path,
+    assembly: str,
+    platform: str,
 ) -> list[GenotypeResult]:
     """Genotype ``gene`` from ``variants`` and return one result per sample.
 
